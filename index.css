@@ -762,6 +762,66 @@ html[data-theme='dark'] .copy-btn:hover {
   text-decoration: underline;
 }
 
+.scroll-top-wrap {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 99;
+}
+
+.scroll-top-wrap.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-top-ring {
+  position: absolute;
+  inset: 0;
+}
+
+.scroll-top-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.scroll-top-ring .ring-bg {
+  stroke: var(--border);
+}
+
+.scroll-top-ring .ring-progress {
+  stroke: var(--link);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.15s ease;
+}
+
+.scroll-top {
+  position: absolute;
+  inset: 3px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.scroll-top.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.scroll-top:hover {
+  background: var(--surface-strong);
+}
+
 @media (max-width: 1240px) {
   .section-body,
   .cards-4 {

@@ -188,3 +188,19 @@ themeToggle.addEventListener('change', () => {
   root.setAttribute('data-theme', nextTheme);
   try { localStorage.setItem('ctf-theme', nextTheme); } catch (e) {}
 });
+
+// Scroll to top with progress ring
+const scrollTopWrap = document.getElementById('scrollTopWrap');
+const scrollTopBtn = document.getElementById('scrollTop');
+const scrollRing = document.getElementById('scrollRing');
+const circumference = 125.66;
+
+window.addEventListener('scroll', () => {
+  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+  const progress = Math.min(window.scrollY / maxScroll, 1);
+  scrollTopWrap.classList.toggle('visible', window.scrollY > 400);
+  scrollRing.style.strokeDashoffset = circumference * (1 - progress);
+});
+scrollTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
