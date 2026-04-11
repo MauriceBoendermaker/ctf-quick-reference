@@ -146,7 +146,7 @@ a:focus {
   background: var(--surface);
   color: var(--text);
   border-radius: 999px;
-  padding: 6px 14px;
+  padding: 4px 14px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -1036,5 +1036,239 @@ html[data-theme='dark'] .copy-btn:hover {
 
   .content-card {
     padding: 14px;
+  }
+}
+
+/* ===== PRINT LAYOUT ===== */
+@media print {
+  @page {
+    margin: 0.3cm;
+    size: A4;
+  }
+
+  body {
+    font-size: 11pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Hide interactive UI and header/hero text */
+  .search-wrapper,
+  .search-kbd,
+  .timer-widget,
+  .theme-toggle,
+  .nav-row,
+  .scroll-top-wrap,
+  .no-results,
+  .copy-btn,
+  .terminal-dots,
+  .footer,
+  .topbar,
+  .hero {
+    display: none !important;
+  }
+
+  /* Keep topbar minimal */
+  .topbar {
+    position: relative !important;
+    border-bottom: 1.5pt solid var(--border) !important;
+  }
+
+  .topbar-inner {
+    min-height: auto !important;
+    padding: 4pt 0 !important;
+  }
+
+  .brand-title {
+    font-size: 12pt !important;
+  }
+
+  .brand-subtitle {
+    font-size: 7pt !important;
+  }
+
+  .topbar-actions {
+    display: none !important;
+  }
+
+  /* Container */
+  .container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+  }
+
+  .topbar {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  main.container {
+    padding: 0 !important;
+  }
+
+  /* Hero compact */
+  .hero {
+    padding: 6pt 0 !important;
+  }
+
+  .hero-card {
+    border-radius: 2pt !important;
+    padding: 6pt !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8pt !important;
+  }
+
+  /* Main grid: 2-column flow */
+  .main-grid {
+    columns: 2 !important;
+    column-gap: 10pt !important;
+    display: block !important;
+  }
+
+  /* Sections */
+  .section-panel {
+    margin-bottom: 6pt !important;
+    border-radius: 2pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    display: inline-block !important;
+    width: 100% !important;
+  }
+
+  .section-header {
+    padding: 6pt 6pt !important;
+  }
+
+  .section-header h2 {
+    font-size: 13pt !important;
+    margin-top: 2pt !important;
+  }
+
+  .section-header .muted {
+    font-size: 10pt !important;
+    margin-top: 1pt !important;
+  }
+
+  .section-label {
+    font-size: 7.5pt !important;
+    padding: 1pt 5pt !important;
+  }
+
+  /* Cards: keep grid layout */
+  .section-body {
+    gap: 6pt !important;
+    padding: 6pt !important;
+  }
+
+  .section-body.cards-4 {
+    grid-template-columns: repeat(3, 1fr) !important;
+  }
+
+  .content-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    padding: 4pt 5pt !important;
+    border-radius: 2pt !important;
+  }
+
+  .content-card h4 {
+    font-size: 10pt !important;
+    margin-bottom: 3pt !important;
+  }
+
+  .content-card li {
+    font-size: 10pt !important;
+  }
+
+  .content-card li + li {
+    margin-top: 2pt !important;
+  }
+
+  .content-card p {
+    font-size: 10pt !important;
+  }
+
+  /* Links: keep colored, no URL dump */
+  .content-card a {
+    text-decoration: underline !important;
+    color: inherit !important;
+  }
+
+  a::after {
+    content: none !important;
+  }
+
+  /* Terminal blocks: keep dark bg, unwrap lines */
+  .terminal {
+    border-radius: 2pt !important;
+  }
+
+  .terminal-header {
+    background: rgba(0, 0, 0, 0.85) !important;
+    color: #aaa !important;
+    padding: 3pt 8pt !important;
+    font-size: 7pt !important;
+  }
+
+  .terminal-lines {
+    background: #0f1722 !important;
+    padding: 3pt 0 !important;
+  }
+
+  .terminal-line {
+    padding: 1pt 8pt !important;
+  }
+
+  .terminal-line:hover {
+    background: transparent !important;
+  }
+
+  .terminal-line-text {
+    color: #e7eef8 !important;
+    font-size: 8pt !important;
+    white-space: pre-wrap !important;
+    word-break: break-all !important;
+    overflow: visible !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+
+  /* Keep warning/info colors */
+  .content-card li.warning {
+    color: var(--reverse) !important;
+  }
+
+  .content-card li.info {
+    color: var(--web) !important;
+  }
+
+  /* Section label colors preserved */
+  .section-label {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Search highlight not needed */
+  mark.search-highlight {
+    background: none !important;
+    padding: 0 !important;
+  }
+
+  /* Pill links in section headers */
+  .section-meta {
+    display: none !important;
+  }
+
+  /* Hide useful links section */
+  #links {
+    display: none !important;
   }
 }
