@@ -146,7 +146,8 @@ document.querySelectorAll('.command-block').forEach(pre => {
     btn.addEventListener('click', () => {
       navigator.clipboard.writeText(line).then(() => {
         btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
       });
     });
     row.appendChild(code);
@@ -154,6 +155,25 @@ document.querySelectorAll('.command-block').forEach(pre => {
     wrapper.appendChild(row);
   });
   pre.replaceWith(wrapper);
+});
+
+// Add fade only to overflowing lines, remove when scrolled to end
+document.querySelectorAll('.terminal-line-text').forEach(el => {
+  function updateFade() {
+    if (el.scrollWidth <= el.clientWidth) {
+      el.classList.add('no-fade');
+      el.classList.remove('fade-left', 'no-fade-right');
+    } else {
+      const atStart = el.scrollLeft <= 2;
+      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+      el.classList.toggle('no-fade', atStart && atEnd);
+      el.classList.toggle('fade-left', !atStart);
+      el.classList.toggle('no-fade-right', atEnd && !atStart);
+    }
+  }
+  updateFade();
+  el.addEventListener('scroll', updateFade);
+  new ResizeObserver(updateFade).observe(el);
 });
 
 try {
