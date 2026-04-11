@@ -2,6 +2,7 @@ const root = document.documentElement;
 const themeToggle = document.getElementById('themeToggle');
 document.getElementById('currentYear').textContent = new Date().getFullYear();
 
+
 // Highlight active nav chip based on visible section
 const navChips = document.querySelectorAll('.nav-chip[href^="#"]');
 const sections = [];
