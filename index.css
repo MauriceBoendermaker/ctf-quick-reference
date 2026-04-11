@@ -138,9 +138,7 @@ a:focus {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  gap: 12px;
 }
 
 .nav-chip {
@@ -766,6 +764,79 @@ html[data-theme='dark'] .copy-btn:hover {
 
 .footer a:hover {
   text-decoration: underline;
+}
+
+/* Timer widget */
+.timer-widget {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.timer-display {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+  padding: 0 6px;
+  transition: color 0.3s ease;
+}
+
+.timer-widget.urgent .timer-display {
+  color: var(--pwn);
+}
+
+.timer-widget.done .timer-display {
+  color: var(--pwn);
+  animation: timer-blink 1s step-end infinite;
+}
+
+@keyframes timer-blink {
+  50% { opacity: 0.3; }
+}
+
+.timer-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-family: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.timer-btn:hover {
+  background: var(--surface-strong);
+}
+
+.timer-btn-main {
+  background: var(--link);
+  color: white;
+  border-color: var(--link);
+  min-width: 40px;
+  text-align: center;
+}
+
+.timer-btn-main:hover {
+  opacity: 0.85;
+  background: var(--link);
+}
+
+.timer-btn-pause {
+  background: var(--reverse);
+  color: white;
+  border-color: var(--reverse);
+  min-width: 40px;
+  text-align: center;
+}
+
+.timer-btn-pause:hover {
+  opacity: 0.85;
+  background: var(--reverse);
 }
 
 .scroll-top-wrap {

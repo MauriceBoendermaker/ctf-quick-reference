@@ -204,3 +204,96 @@ window.addEventListener('scroll', () => {
 scrollTopBtn.addEventListener('click', () => {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
+
+// CTF Timer
+const timerWidget = document.getElementById('timerWidget');
+const timerDisplay = document.getElementById('timerDisplay');
+const timerToggle = document.getElementById('timerToggle');
+const timerPause = document.getElementById('timerPause');
+const timerUpHour = document.getElementById('timerUpHour');
+const timerDownHour = document.getElementById('timerDownHour');
+const timerUpMin = document.getElementById('timerUpMin');
+const timerDownMin = document.getElementById('timerDownMin');
+
+let timerSeconds = 2 * 3600;
+let timerRunning = false;
+let timerInterval = null;
+let timerEndTime = null;
+
+function formatTime(s) {
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+}
+
+function updateTimerDisplay() {
+  timerDisplay.textContent = formatTime(Math.max(timerSeconds, 0));
+  timerWidget.classList.toggle('urgent', timerRunning && timerSeconds > 0 && timerSeconds <= 600);
+  timerWidget.classList.toggle('done', timerSeconds <= 0 && timerRunning);
+}
+
+function showPause(show) {
+  timerPause.style.display = show ? '' : 'none';
+}
+
+function tickTimer() {
+  const remaining = Math.round((timerEndTime - Date.now()) / 1000);
+  timerSeconds = Math.max(remaining, 0);
+  updateTimerDisplay();
+  if (timerSeconds <= 0) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerToggle.textContent = 'Reset';
+    showPause(false);
+  }
+}
+
+function adjustTime(delta) {
+  if (timerRunning) {
+    const newEnd = timerEndTime + delta * 1000;
+    if (newEnd > Date.now()) {
+      timerEndTime = newEnd;
+      timerSeconds += delta;
+    }
+  } else {
+    timerSeconds = Math.max(timerSeconds + delta, 0);
+  }
+  updateTimerDisplay();
+}
+
+timerToggle.addEventListener('click', () => {
+  if (timerSeconds <= 0 && timerToggle.textContent === 'Reset') {
+    timerRunning = false;
+    timerSeconds = 2 * 3600;
+    timerWidget.classList.remove('urgent', 'done');
+    timerToggle.textContent = 'Start';
+    showPause(false);
+    updateTimerDisplay();
+    return;
+  }
+  if (!timerRunning) {
+    timerRunning = true;
+    timerEndTime = Date.now() + timerSeconds * 1000;
+    timerToggle.textContent = 'Resume';
+    timerToggle.style.display = 'none';
+    showPause(true);
+    timerInterval = setInterval(tickTimer, 1000);
+  }
+});
+
+timerPause.addEventListener('click', () => {
+  timerRunning = false;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  timerToggle.textContent = 'Resume';
+  timerToggle.style.display = '';
+  showPause(false);
+});
+
+timerUpHour.addEventListener('click', () => adjustTime(3600));
+timerDownHour.addEventListener('click', () => adjustTime(-3600));
+timerUpMin.addEventListener('click', () => adjustTime(300));
+timerDownMin.addEventListener('click', () => adjustTime(-300));
+
+updateTimerDisplay();

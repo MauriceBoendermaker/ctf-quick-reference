@@ -19,6 +19,15 @@
           <kbd class="search-kbd">Ctrl F</kbd>
         </div>
         <div class="topbar-actions">
+          <div id="timerWidget" class="timer-widget">
+            <button class="timer-btn" id="timerDownHour" type="button">-1h</button>
+            <button class="timer-btn" id="timerDownMin" type="button">-5m</button>
+            <button class="timer-btn timer-btn-main" id="timerToggle" type="button">Start</button>
+            <button class="timer-btn timer-btn-pause" id="timerPause" type="button" style="display:none;">Pause</button>
+            <span class="timer-display" id="timerDisplay">02:00:00</span>
+            <button class="timer-btn" id="timerUpMin" type="button">+5m</button>
+            <button class="timer-btn" id="timerUpHour" type="button">+1h</button>
+          </div>
           <label class="theme-toggle" aria-label="Toggle theme">
             <input id="themeToggle" class="toggle-checkbox" type="checkbox" />
             <div class="toggle-slot">
