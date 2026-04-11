@@ -539,6 +539,12 @@ p {
   list-style-type: "⚠ ";
 }
 
+.content-card li.info {
+  color: var(--web);
+  font-weight: 600;
+  list-style-type: "ⓘ ";
+}
+
 .content-card p + p,
 .content-card p + ul,
 .content-card ul + p,
