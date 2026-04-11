@@ -12,7 +12,7 @@
       <div class="topbar-inner">
         <div class="brand">
           <div class="brand-title">CTF Quick Reference</div>
-          <div class="brand-subtitle">Fast lookup page for PvIB, Challenge the Cyber, and similar events</div>
+          <div class="brand-subtitle">Fast lookup page for <a href="https://www.pvib.nl/" target="_blank" rel="noopener noreferrer">PvIB</a>, <a href="https://challengethecyber.nl/ctf/" target="_blank" rel="noopener noreferrer">Challenge the Cyber</a>, and similar events</div>
         </div>
         <div class="topbar-actions">
           <button id="themeToggle" class="toggle-btn" type="button" aria-label="Toggle theme">Dark mode</button>
@@ -26,6 +26,7 @@
         <a class="nav-chip chip-reverse" href="#reverse">Reverse Engineering</a>
         <a class="nav-chip chip-pwn" href="#pwn">Binary Exploitation</a>
         <a class="nav-chip chip-osint" href="#osint">OSINT</a>
+        <a class="nav-chip chip-net" href="#networking">Networking</a>
         <a class="nav-chip chip-tips" href="#links">Useful Links</a>
         <a class="nav-chip chip-tips" href="#team">Team Tips</a>
       </nav>
@@ -69,12 +70,12 @@
           </article>
           <article class="content-card">
             <h4>Default command chain</h4>
-            <pre class="command-block">file challenge
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file challenge
 strings challenge | less
 exiftool challenge
 binwalk challenge
 binwalk -e challenge
-xxd challenge | less</pre>
+xxd challenge | less</pre></div>
           </article>
         </div>
       </section>
@@ -101,23 +102,27 @@ xxd challenge | less</pre>
               <li>Inspect the hex output for <a href="https://en.wikipedia.org/wiki/List_of_file_signatures" target="_blank" rel="noopener noreferrer">format signatures</a> or anomalies.</li>
               <li>Rename the extension when the file behaves oddly.</li>
               <li>Try image <a href="https://en.wikipedia.org/wiki/Steganography" target="_blank" rel="noopener noreferrer">steganography</a> <a href="https://0xrick.github.io/lists/stego/" target="_blank" rel="noopener noreferrer">tools</a> and <a href="https://extract.me/" target="_blank" rel="noopener noreferrer">archive extraction</a>.</li>
+              <li>Open <a href="https://en.wikipedia.org/wiki/Pcap" target="_blank" rel="noopener noreferrer">pcap</a> files in <a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a> and look for credentials, flags, or file transfers.</li>
+              <li>Check audio files for <a href="https://en.wikipedia.org/wiki/Spectrogram" target="_blank" rel="noopener noreferrer">spectrogram</a> messages using <a href="https://www.audacityteam.org/" target="_blank" rel="noopener noreferrer">Audacity</a> or <a href="https://www.sonicvisualiser.org/" target="_blank" rel="noopener noreferrer">Sonic Visualiser</a>.</li>
+              <li>For memory dumps, try <a href="https://www.volatilityfoundation.org/" target="_blank" rel="noopener noreferrer">Volatility</a> to extract processes, credentials, and artifacts.</li>
+              <li>Scan for <a href="https://en.wikipedia.org/wiki/QR_code" target="_blank" rel="noopener noreferrer">QR codes</a> hidden in images or documents.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Useful commands</h4>
-            <pre class="command-block">file suspicious.pdf
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file suspicious.pdf
 strings suspicious.pdf | grep -i flag
 exiftool suspicious.pdf
 binwalk suspicious.pdf
 binwalk -e suspicious.pdf
 foremost -i suspicious.pdf -o output/
-hexdump -C suspicious.pdf | less</pre>
+hexdump -C suspicious.pdf | less</pre></div>
           </article>
           <article class="content-card">
             <h4>Classic trick</h4>
             <p>A PDF may actually contain a ZIP archive or an image payload.</p>
-            <pre class="command-block">mv challenge.pdf challenge.zip
-unzip challenge.zip</pre>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">mv challenge.pdf challenge.zip
+unzip challenge.zip</pre></div>
             <p class="muted">This is exactly the kind of hidden-format trick that often appears in beginner-friendly CTF tasks.</p>
           </article>
         </div>
@@ -143,15 +148,19 @@ unzip challenge.zip</pre>
               <li>View page source and inspect network requests in <a href="https://developer.chrome.com/docs/devtools/open" target="_blank" rel="noopener noreferrer">DevTools</a> or <a href="https://portswigger.net/burp" target="_blank" rel="noopener noreferrer">Burp</a>.</li>
               <li>Change identifiers like <code>?id=1</code> to <code>?id=2</code>.</li>
               <li>Look at <a href="https://en.wikipedia.org/wiki/HTTP_cookie" target="_blank" rel="noopener noreferrer">cookies</a>, <a href="https://en.wikipedia.org/wiki/JSON_Web_Token" target="_blank" rel="noopener noreferrer">JWTs</a>, hidden fields, and <a href="https://en.wikipedia.org/wiki/List_of_HTTP_header_fields" target="_blank" rel="noopener noreferrer">headers</a>.</li>
-              <li>Check <code>robots.txt</code>, comments, backups, and forgotten endpoints.</li>
-              <li>Test for <a href="https://portswigger.net/web-security/access-control/idor" target="_blank" rel="noopener noreferrer">IDOR</a>, <a href="https://www.w3schools.com/sql/sql_injection.asp" target="_blank" rel="noopener noreferrer">SQL injection</a>, <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener noreferrer">XSS</a>, upload issues, and weak auth logic.</li>
+              <li>Check <a href="https://en.wikipedia.org/wiki/Robots.txt" target="_blank" rel="noopener noreferrer">robots.txt</a>, comments, backups, and forgotten endpoints.</li>
+              <li>Test for <a href="https://portswigger.net/web-security/access-control/idor" target="_blank" rel="noopener noreferrer">IDOR</a>, <a href="https://en.wikipedia.org/wiki/SQL_injection" target="_blank" rel="noopener noreferrer">SQL injection</a>, <a href="https://en.wikipedia.org/wiki/Cross-site_scripting" target="_blank" rel="noopener noreferrer">XSS</a>, and <a href="https://en.wikipedia.org/wiki/Directory_traversal_attack" target="_blank" rel="noopener noreferrer">path traversal</a>.</li>
+              <li>Try <a href="https://portswigger.net/web-security/server-side-template-injection" target="_blank" rel="noopener noreferrer">SSTI</a>, <a href="https://en.wikipedia.org/wiki/Server-side_request_forgery" target="_blank" rel="noopener noreferrer">SSRF</a>, <a href="https://en.wikipedia.org/wiki/Code_injection#Shell_injection" target="_blank" rel="noopener noreferrer">command injection</a>, and <a href="https://portswigger.net/web-security/deserialization" target="_blank" rel="noopener noreferrer">deserialization</a> attacks.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Payload ideas</h4>
-            <pre class="command-block">' OR 1=1--
+            <div class="terminal"><div class="terminal-header">Payloads<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">' OR 1=1--
 "&gt;&lt;script&gt;alert(1)&lt;/script&gt;
-../../../../etc/passwd</pre>
+../../../../etc/passwd
+{{7*7}}
+; id
+$(id)</pre></div>
             <p class="muted">Use only inside the challenge environment and where the challenge scope allows it.</p>
           </article>
           <article class="content-card">
@@ -171,7 +180,7 @@ unzip challenge.zip</pre>
           <div class="section-header-left">
             <div class="section-label">Cryptography / encoding</div>
             <h2>Start with decoding before assuming real encryption</h2>
-            <p class="muted">A surprising number of crypto challenges begin with something simple: Base64, hex, Caesar, ROT13, XOR, or repeated-key transformations.</p>
+            <p class="muted">A surprising number of crypto challenges begin with something simple: <a href="https://en.wikipedia.org/wiki/Base64" target="_blank" rel="noopener noreferrer">Base64</a>, <a href="https://en.wikipedia.org/wiki/Hexadecimal" target="_blank" rel="noopener noreferrer">hex</a>, <a href="https://en.wikipedia.org/wiki/Caesar_cipher" target="_blank" rel="noopener noreferrer">Caesar</a>, <a href="https://en.wikipedia.org/wiki/ROT13" target="_blank" rel="noopener noreferrer">ROT13</a>, <a href="https://en.wikipedia.org/wiki/XOR_cipher" target="_blank" rel="noopener noreferrer">XOR</a>, or repeated-key transformations.</p>
           </div>
           <div class="section-meta">
             <a class="pill-link" href="https://en.wikipedia.org/wiki/Cryptography" target="_blank" rel="noopener noreferrer">Wikipedia</a>
@@ -186,8 +195,10 @@ unzip challenge.zip</pre>
               <li><a href="https://en.wikipedia.org/wiki/Base64" target="_blank" rel="noopener noreferrer">Base64</a> endings like <code>=</code> or <code>==</code>.</li>
               <li><a href="https://en.wikipedia.org/wiki/Hexadecimal" target="_blank" rel="noopener noreferrer">Hex</a>-only strings or obvious byte-looking output.</li>
               <li><a href="https://en.wikipedia.org/wiki/ROT13" target="_blank" rel="noopener noreferrer">ROT13</a>, <a href="https://caesarcipher.org/ciphers/caesar" target="_blank" rel="noopener noreferrer">Caesar</a>, <a href="https://cryptii.com/pipes/vigenere-cipher/" target="_blank" rel="noopener noreferrer">Vigen&egrave;re</a>, <a href="https://en.wikipedia.org/wiki/XOR_cipher" target="_blank" rel="noopener noreferrer">XOR</a>, or repeating patterns.</li>
-              <li>Readable output after one or two light transforms.</li>
-              <li>Text that looks random but is actually encoded.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Morse_code" target="_blank" rel="noopener noreferrer">Morse code</a>, <a href="https://en.wikipedia.org/wiki/Binary_code" target="_blank" rel="noopener noreferrer">binary</a>, or <a href="https://en.wikipedia.org/wiki/Substitution_cipher" target="_blank" rel="noopener noreferrer">substitution cipher</a> patterns.</li>
+              <li><a href="https://en.wikipedia.org/wiki/RSA_(cryptosystem)" target="_blank" rel="noopener noreferrer">RSA</a> challenges with small keys, shared primes, or known weaknesses.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Advanced_Encryption_Standard" target="_blank" rel="noopener noreferrer">AES</a> in <a href="https://en.wikipedia.org/wiki/Block_cipher_mode_of_operation#Electronic_codebook_(ECB)" target="_blank" rel="noopener noreferrer">ECB mode</a> (repeating blocks) or <a href="https://en.wikipedia.org/wiki/Padding_oracle_attack" target="_blank" rel="noopener noreferrer">padding oracle</a> setups.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Cryptographic_hash_function" target="_blank" rel="noopener noreferrer">Hash</a> values to crack with <a href="https://crackstation.net/" target="_blank" rel="noopener noreferrer">CrackStation</a> or <a href="https://hashcat.net/hashcat/" target="_blank" rel="noopener noreferrer">hashcat</a>.</li>
             </ul>
           </article>
           <article class="content-card">
@@ -201,8 +212,11 @@ unzip challenge.zip</pre>
           </article>
           <article class="content-card">
             <h4>Quick examples</h4>
-            <pre class="command-block">echo 'ZmxhZ3t0ZXN0fQ==' | base64 -d
-python3 -c "print(bytes.fromhex('666c61677b746573747d').decode())"</pre>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">echo 'ZmxhZ3t0ZXN0fQ==' | base64 -d
+python3 -c "print(bytes.fromhex('666c61677b746573747d').decode())"
+echo -n 'text' | md5sum
+echo -n 'text' | sha256sum
+openssl rsautl -decrypt -inkey priv.pem -in flag.enc</pre></div>
           </article>
         </div>
       </section>
@@ -225,17 +239,17 @@ python3 -c "print(bytes.fromhex('666c61677b746573747d').decode())"</pre>
             <ul>
               <li>Run <code>strings</code> first to find messages, hints, and comparisons.</li>
               <li>Look for hardcoded secrets, flag formats, and obvious constants.</li>
-              <li>Use Ghidra to inspect logic and compare paths.</li>
-              <li>Use <code>ltrace</code> and <code>strace</code> to observe behavior.</li>
+              <li>Use <a href="https://ghidra-sre.org/" target="_blank" rel="noopener noreferrer">Ghidra</a> or <a href="https://hex-rays.com/ida-free/" target="_blank" rel="noopener noreferrer">IDA</a> to inspect logic and compare paths.</li>
+              <li>Use <a href="https://en.wikipedia.org/wiki/Ltrace" target="_blank" rel="noopener noreferrer">ltrace</a> and <a href="https://en.wikipedia.org/wiki/Strace" target="_blank" rel="noopener noreferrer">strace</a> to observe behavior.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Useful commands</h4>
-            <pre class="command-block">strings binary | less
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">strings binary | less
 ltrace ./binary
 strace ./binary
 chmod +x binary
-./binary</pre>
+./binary</pre></div>
           </article>
           <article class="content-card">
             <h4>Common patterns</h4>
@@ -265,17 +279,17 @@ chmod +x binary
           <article class="content-card">
             <h4>What to look for</h4>
             <ul>
-              <li>Binary protections such as NX, PIE, canaries, and RELRO.</li>
-              <li><a href="https://en.wikipedia.org/wiki/Buffer_overflow" target="_blank" rel="noopener noreferrer">Buffer overflows</a>, format strings, and unsafe reads.</li>
-              <li>Input length assumptions and crash behavior.</li>
-              <li>How the process behaves under GDB.</li>
+              <li>Binary protections: <a href="https://en.wikipedia.org/wiki/Executable-space_protection" target="_blank" rel="noopener noreferrer">NX</a>, <a href="https://en.wikipedia.org/wiki/Position-independent_code" target="_blank" rel="noopener noreferrer">PIE</a>, <a href="https://en.wikipedia.org/wiki/Stack_buffer_overflow#Stack_canaries" target="_blank" rel="noopener noreferrer">canaries</a>, <a href="https://www.redhat.com/en/blog/hardening-elf-binaries-using-relocation-read-only-relro" target="_blank" rel="noopener noreferrer">RELRO</a>, and <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization" target="_blank" rel="noopener noreferrer">ASLR</a>.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Buffer_overflow" target="_blank" rel="noopener noreferrer">Buffer overflows</a>, <a href="https://en.wikipedia.org/wiki/Uncontrolled_format_string" target="_blank" rel="noopener noreferrer">format string</a> bugs, and unsafe reads.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Return-oriented_programming" target="_blank" rel="noopener noreferrer">ROP chains</a>, <a href="https://en.wikipedia.org/wiki/Shellcode" target="_blank" rel="noopener noreferrer">shellcode</a>, and ret2libc techniques.</li>
+              <li>How the process behaves under <a href="https://en.wikipedia.org/wiki/GNU_Debugger" target="_blank" rel="noopener noreferrer">GDB</a>.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Useful commands</h4>
-            <pre class="command-block">checksec binary
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">checksec binary
 gdb ./binary
-python3 solve.py</pre>
+python3 solve.py</pre></div>
           </article>
           <article class="content-card">
             <h4>Reminder</h4>
@@ -294,6 +308,8 @@ python3 solve.py</pre>
           <div class="section-meta">
             <a class="pill-link" href="https://en.wikipedia.org/wiki/Open-source_intelligence" target="_blank" rel="noopener noreferrer">Wikipedia</a>
             <a class="pill-link" href="https://osintframework.com/" target="_blank" rel="noopener noreferrer">OSINT Framework</a>
+            <a class="pill-link" href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a>
+            <a class="pill-link" href="https://www.shodan.io/" target="_blank" rel="noopener noreferrer">Shodan</a>
           </div>
         </div>
         <div class="section-body">
@@ -302,16 +318,20 @@ python3 solve.py</pre>
             <ul>
               <li>Search exact usernames, domains, filenames, and unusual phrases.</li>
               <li>Use <a href="https://tineye.com/" target="_blank" rel="noopener noreferrer">reverse image search</a> when an image is central to the challenge.</li>
-              <li>Check <a href="https://en.wikipedia.org/wiki/Metadata" target="_blank" rel="noopener noreferrer">metadata</a>, cached copies, and mirrored content.</li>
-              <li>Use search operators to narrow results quickly.</li>
+              <li>Check <a href="https://en.wikipedia.org/wiki/Metadata" target="_blank" rel="noopener noreferrer">metadata</a>, <a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a> snapshots, and cached copies.</li>
+              <li>Use <a href="https://en.wikipedia.org/wiki/Google_hacking" target="_blank" rel="noopener noreferrer">Google dorking</a> operators to narrow results quickly.</li>
+              <li>Run <a href="https://en.wikipedia.org/wiki/WHOIS" target="_blank" rel="noopener noreferrer">WHOIS</a> lookups on domains and IP addresses.</li>
+              <li>Use <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a> or <a href="https://www.google.com/streetview/" target="_blank" rel="noopener noreferrer">Street View</a> for geolocation challenges.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Useful searches</h4>
-            <pre class="command-block">site:example.com
+            <div class="terminal"><div class="terminal-header">Search queries<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">site:example.com
 site:example.com filetype:pdf
 "exact phrase"
-intitle:index.of backup</pre>
+intitle:index.of backup
+whois example.com
+exiftool image.jpg</pre></div>
           </article>
           <article class="content-card">
             <h4>Common clue types</h4>
@@ -321,6 +341,48 @@ intitle:index.of backup</pre>
               <li>Fragments of URLs, usernames, or timestamps</li>
               <li>Visual landmarks for reverse image or map lookup</li>
             </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="networking" class="section-panel net">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-label">Networking / packet analysis</div>
+            <h2>Capture, filter, and decode network traffic</h2>
+            <p class="muted">Network challenges often hand you a pcap file and expect you to find credentials, exfiltrated data, or hidden protocols.</p>
+          </div>
+          <div class="section-meta">
+            <a class="pill-link" href="https://en.wikipedia.org/wiki/Packet_analyzer" target="_blank" rel="noopener noreferrer">Wikipedia</a>
+            <a class="pill-link" href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="content-card">
+            <h4>What to look for</h4>
+            <ul>
+              <li>Open pcap files in <a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a> and follow <a href="https://en.wikipedia.org/wiki/Transmission_Control_Protocol" target="_blank" rel="noopener noreferrer">TCP</a> or <a href="https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol" target="_blank" rel="noopener noreferrer">HTTP</a> streams.</li>
+              <li>Look for credentials sent over <a href="https://en.wikipedia.org/wiki/File_Transfer_Protocol" target="_blank" rel="noopener noreferrer">FTP</a>, <a href="https://en.wikipedia.org/wiki/Telnet" target="_blank" rel="noopener noreferrer">Telnet</a>, or plain HTTP.</li>
+              <li>Check for <a href="https://en.wikipedia.org/wiki/Domain_Name_System" target="_blank" rel="noopener noreferrer">DNS</a> tunneling or suspicious <a href="https://en.wikipedia.org/wiki/Internet_Control_Message_Protocol" target="_blank" rel="noopener noreferrer">ICMP</a> payloads.</li>
+              <li>Extract transferred files from HTTP or <a href="https://en.wikipedia.org/wiki/Server_Message_Block" target="_blank" rel="noopener noreferrer">SMB</a> sessions.</li>
+              <li>Identify unusual ports, protocols, or <a href="https://en.wikipedia.org/wiki/Covert_channel" target="_blank" rel="noopener noreferrer">covert channels</a>.</li>
+            </ul>
+          </article>
+          <article class="content-card">
+            <h4>Useful commands</h4>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">wireshark capture.pcap
+tshark -r capture.pcap -Y "http" -T fields -e http.request.uri
+tshark -r capture.pcap -Y "dns" -T fields -e dns.qry.name
+tcpdump -r capture.pcap -A | less
+nmap -sV target_ip</pre></div>
+          </article>
+          <article class="content-card">
+            <h4>Wireshark filters</h4>
+            <div class="terminal"><div class="terminal-header">Wireshark filters<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">http.request.method == "POST"
+tcp.stream eq 0
+dns.qry.name contains "flag"
+ftp.request.command == "PASS"
+ip.addr == 10.0.0.1</pre></div>
           </article>
         </div>
       </section>
@@ -340,6 +402,7 @@ intitle:index.of backup</pre>
               <li><a href="https://portswigger.net/web-security" target="_blank" rel="noopener noreferrer">PortSwigger Web Security Academy</a></li>
               <li><a href="https://portswigger.net/web-security/all-labs" target="_blank" rel="noopener noreferrer">PortSwigger labs</a></li>
               <li><a href="https://jwt.io/" target="_blank" rel="noopener noreferrer">JWT.io</a></li>
+              <li><a href="https://requestbin.com/" target="_blank" rel="noopener noreferrer">RequestBin</a></li>
             </ul>
           </article>
           <article class="content-card">
@@ -347,7 +410,8 @@ intitle:index.of backup</pre>
             <ul>
               <li><a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener noreferrer">CyberChef</a></li>
               <li><a href="https://www.dcode.fr/" target="_blank" rel="noopener noreferrer">dCode</a></li>
-              <li><a href="https://en.wikipedia.org/wiki/Cryptography" target="_blank" rel="noopener noreferrer">Wikipedia: Cryptography</a></li>
+              <li><a href="https://crackstation.net/" target="_blank" rel="noopener noreferrer">CrackStation</a></li>
+              <li><a href="https://www.factordb.com/" target="_blank" rel="noopener noreferrer">FactorDB</a></li>
             </ul>
           </article>
           <article class="content-card">
@@ -357,15 +421,33 @@ intitle:index.of backup</pre>
               <li><a href="https://georgeom.net/StegOnline/" target="_blank" rel="noopener noreferrer">StegOnline</a></li>
               <li><a href="https://exiftool.org/" target="_blank" rel="noopener noreferrer">ExifTool</a></li>
               <li><a href="https://github.com/ReFirmLabs/binwalk" target="_blank" rel="noopener noreferrer">Binwalk</a></li>
+              <li><a href="https://www.audacityteam.org/" target="_blank" rel="noopener noreferrer">Audacity</a></li>
+              <li><a href="https://www.volatilityfoundation.org/" target="_blank" rel="noopener noreferrer">Volatility</a></li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Reverse and pwn</h4>
             <ul>
               <li><a href="https://ghidra-sre.org/" target="_blank" rel="noopener noreferrer">Ghidra</a></li>
+              <li><a href="https://hex-rays.com/ida-free/" target="_blank" rel="noopener noreferrer">IDA Free</a></li>
               <li><a href="https://docs.pwntools.com/en/stable/" target="_blank" rel="noopener noreferrer">pwntools docs</a></li>
-              <li><a href="https://en.wikipedia.org/wiki/Reverse_engineering" target="_blank" rel="noopener noreferrer">Wikipedia: Reverse engineering</a></li>
-              <li><a href="https://en.wikipedia.org/wiki/Binary_exploitation" target="_blank" rel="noopener noreferrer">Wikipedia: Binary exploitation</a></li>
+            </ul>
+          </article>
+          <article class="content-card">
+            <h4>Networking</h4>
+            <ul>
+              <li><a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a></li>
+              <li><a href="https://nmap.org/" target="_blank" rel="noopener noreferrer">Nmap</a></li>
+              <li><a href="https://en.wikipedia.org/wiki/Tcpdump" target="_blank" rel="noopener noreferrer">tcpdump</a></li>
+            </ul>
+          </article>
+          <article class="content-card">
+            <h4>OSINT</h4>
+            <ul>
+              <li><a href="https://osintframework.com/" target="_blank" rel="noopener noreferrer">OSINT Framework</a></li>
+              <li><a href="https://web.archive.org/" target="_blank" rel="noopener noreferrer">Wayback Machine</a></li>
+              <li><a href="https://www.shodan.io/" target="_blank" rel="noopener noreferrer">Shodan</a></li>
+              <li><a href="https://tineye.com/" target="_blank" rel="noopener noreferrer">TinEye</a></li>
             </ul>
           </article>
         </div>
@@ -386,17 +468,17 @@ intitle:index.of backup</pre>
               <li>Split by category where possible.</li>
               <li>Share discoveries and dead ends immediately.</li>
               <li>Keep one shared notes document with flags, hints, and URLs.</li>
-              <li>Do not let one person get stuck alone for too long.</li>
+              <li class="warning">Do not let one person get stuck alone for too long.</li>
             </ul>
           </article>
           <article class="content-card">
             <h4>Scoring strategy</h4>
-            <ul>
+            <ol>
               <li>Farm easy points first.</li>
               <li>Revisit medium tasks after collecting hints from easier ones.</li>
               <li>A solved easy challenge is usually worth more than 40 minutes of guessing on a hard one.</li>
               <li>When a file feels wrong, verify the format before anything else.</li>
-            </ul>
+            </ol>
           </article>
         </div>
       </section>
