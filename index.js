@@ -27,6 +27,34 @@ function setupObserver() {
 }
 setupObserver();
 
+// Per-line copy buttons in terminal blocks
+document.querySelectorAll('.command-block').forEach(pre => {
+  const lines = pre.textContent.split('\n').filter(l => l.trim());
+  const wrapper = document.createElement('div');
+  wrapper.className = 'terminal-lines';
+  lines.forEach(line => {
+    const row = document.createElement('div');
+    row.className = 'terminal-line';
+    const code = document.createElement('span');
+    code.className = 'terminal-line-text';
+    code.textContent = line;
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.type = 'button';
+    btn.textContent = 'Copy';
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(line).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1200);
+      });
+    });
+    row.appendChild(code);
+    row.appendChild(btn);
+    wrapper.appendChild(row);
+  });
+  pre.replaceWith(wrapper);
+});
+
 try {
   if (localStorage.getItem('ctf-theme') === 'dark') {
     root.setAttribute('data-theme', 'dark');
