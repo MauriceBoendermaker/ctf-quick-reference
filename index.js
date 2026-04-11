@@ -27,6 +27,107 @@ function setupObserver() {
 }
 setupObserver();
 
+// Ctrl+F focuses search bar
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+    e.preventDefault();
+    searchInput.focus();
+  }
+  if (e.key === 'Escape' && document.activeElement === searchInput) {
+    searchInput.value = '';
+    searchInput.dispatchEvent(new Event('input'));
+    searchInput.blur();
+  }
+});
+
+// Search / filter
+const searchInput = document.getElementById('searchInput');
+const allSections = document.querySelectorAll('.section-panel');
+const hero = document.querySelector('.hero');
+const noResults = document.getElementById('noResults');
+
+const noResultMessages = [
+  '0 results found. Are you sure that\'s not steganographically hidden?',
+  'Nothing here. Maybe try ROT13 on your query?',
+  'flag{not_found}. Classic CTF move.',
+  'No matches. Have you tried running strings on it?',
+  'Looks like a dead end. Time to check the hex dump.',
+  'HTTP 404: Intelligence not found. Try a different recon approach.',
+  'The flag is not here. Or is it? Check LSB.',
+  'Nmap says all ports closed on this search.',
+  'Access denied. Try SQL injection: \' OR 1=1--',
+  'No results. The answer is probably in the packet capture.',
+];
+
+function clearHighlights() {
+  document.querySelectorAll('mark.search-highlight').forEach(mark => {
+    const parent = mark.parentNode;
+    parent.replaceChild(document.createTextNode(mark.textContent), mark);
+    parent.normalize();
+  });
+}
+
+function highlightText(el, q) {
+  if (el.classList?.contains('terminal-header') || el.classList?.contains('copy-btn')) return;
+  Array.from(el.childNodes).forEach(node => {
+    if (node.nodeType === 3) {
+      const idx = node.textContent.toLowerCase().indexOf(q);
+      if (idx === -1) return;
+      const before = node.textContent.slice(0, idx);
+      const match = node.textContent.slice(idx, idx + q.length);
+      const after = node.textContent.slice(idx + q.length);
+      const frag = document.createDocumentFragment();
+      if (before) frag.appendChild(document.createTextNode(before));
+      const mark = document.createElement('mark');
+      mark.className = 'search-highlight';
+      mark.textContent = match;
+      frag.appendChild(mark);
+      if (after) frag.appendChild(document.createTextNode(after));
+      node.replaceWith(frag);
+    } else if (node.nodeType === 1 && node.tagName !== 'MARK') {
+      highlightText(node, q);
+    }
+  });
+}
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim().toLowerCase();
+  clearHighlights();
+  if (!q) {
+    hero.classList.remove('search-hidden');
+    noResults.style.display = 'none';
+    allSections.forEach(s => {
+      s.classList.remove('search-hidden');
+      s.querySelectorAll('.content-card').forEach(c => c.classList.remove('search-hidden'));
+    });
+    return;
+  }
+  hero.classList.add('search-hidden');
+  let anyMatch = false;
+  allSections.forEach(section => {
+    const cards = section.querySelectorAll('.content-card');
+    let sectionMatch = false;
+    const headerText = section.querySelector('.section-header')?.textContent.toLowerCase() || '';
+    cards.forEach(card => {
+      const match = card.textContent.toLowerCase().includes(q) || headerText.includes(q);
+      card.classList.toggle('search-hidden', !match);
+      if (match) {
+        sectionMatch = true;
+        anyMatch = true;
+        highlightText(card, q);
+      }
+    });
+    section.classList.toggle('search-hidden', !sectionMatch);
+  });
+  if (!anyMatch) {
+    const msg = noResultMessages[Math.floor(Math.random() * noResultMessages.length)];
+    noResults.querySelector('.no-results-text').textContent = msg;
+    noResults.style.display = 'block';
+  } else {
+    noResults.style.display = 'none';
+  }
+});
+
 // Per-line copy buttons in terminal blocks
 document.querySelectorAll('.command-block').forEach(pre => {
   const lines = pre.textContent.split('\n').filter(l => l.trim());
@@ -58,14 +159,12 @@ document.querySelectorAll('.command-block').forEach(pre => {
 try {
   if (localStorage.getItem('ctf-theme') === 'dark') {
     root.setAttribute('data-theme', 'dark');
-    themeToggle.textContent = 'Light mode';
+    themeToggle.checked = true;
   }
 } catch (e) {}
 
-themeToggle.addEventListener('click', () => {
-  const isDark = root.getAttribute('data-theme') === 'dark';
-  const nextTheme = isDark ? 'light' : 'dark';
+themeToggle.addEventListener('change', () => {
+  const nextTheme = themeToggle.checked ? 'dark' : 'light';
   root.setAttribute('data-theme', nextTheme);
   try { localStorage.setItem('ctf-theme', nextTheme); } catch (e) {}
-  themeToggle.textContent = nextTheme === 'dark' ? 'Light mode' : 'Dark mode';
 });
