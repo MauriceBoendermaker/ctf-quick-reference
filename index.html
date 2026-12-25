@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CTF Quick Reference</title>
-  <link rel="stylesheet" href="index.css" />
+  <link rel="stylesheet" href="index.css?v=2" />
 </head>
 <body>
   <header class="topbar">
@@ -44,6 +44,7 @@
       </div>
       <nav class="nav-row" aria-label="Section navigation">
         <a class="nav-chip chip-tips" href="#first-minute">First Minute</a>
+        <a class="nav-chip chip-stuck" href="#stuck">I'm Stuck</a>
         <a class="nav-chip chip-forensics" href="#forensics">Forensics</a>
         <a class="nav-chip chip-web" href="#web">Web</a>
         <a class="nav-chip chip-crypto" href="#crypto">Crypto</a>
@@ -51,7 +52,10 @@
         <a class="nav-chip chip-pwn" href="#pwn">Binary Exploitation</a>
         <a class="nav-chip chip-osint" href="#osint">OSINT</a>
         <a class="nav-chip chip-net" href="#networking">Networking</a>
+        <a class="nav-chip chip-oddities" href="#oddities">Out of the Box</a>
         <a class="nav-chip chip-tips" href="#links">Useful Links</a>
+        <a class="nav-chip chip-tips" href="#references">Go Deeper</a>
+        <a class="nav-chip chip-tips" href="#prep">Prep</a>
         <a class="nav-chip chip-tips" href="#team">Team Tips</a>
       </nav>
     </div>
@@ -59,17 +63,21 @@
 
   <main class="container">
     <section class="hero">
-      <div class="hero-card">
-        <div class="hero-copy">
-          <div class="eyebrow">CTF Reference</div>
-          <h1>Clean, fast, and easy to scan under time pressure.</h1>
-          <p>This page is meant for quick decisions during a CTF event. Use it to spot common challenge patterns, launch the right tools quickly, and jump to theory or documentation when needed.</p>
-        </div>
-        <aside class="hero-callout">
-          <h3>One rule to remember</h3>
-          <p><strong>Do not trust the extension.</strong> A PDF can really be a ZIP. An image can hide another file. A random string can be encoded, not encrypted. Verify first, then dive deeper.</p>
-        </aside>
+      <p><strong>Do not trust the extension.</strong> A PDF can be a ZIP, an image can hide a file, and a random string is often encoded, not encrypted. Verify first, then dive deeper.</p>
+    </section>
+
+    <section class="toolbar" aria-label="Page settings">
+      <div class="belt-filter" role="group" aria-label="Filter by level">
+        <button class="belt-btn" type="button" data-filter="all" aria-pressed="true">All levels</button>
+        <button class="belt-btn" type="button" data-filter="white" aria-pressed="false">White belt</button>
+        <button class="belt-btn" type="button" data-filter="orange" aria-pressed="false">Orange belt</button>
+        <button class="belt-btn" type="button" data-filter="black" aria-pressed="false">Black belt</button>
       </div>
+      <div class="var-fields">
+        <label>Target <input type="text" id="varTarget" data-var="TARGET" placeholder="IP or hostname" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
+        <label>Your IP <input type="text" id="varLhost" data-var="LHOST" placeholder="from: ip -br a" autocomplete="off" autocapitalize="off" spellcheck="false" /></label>
+      </div>
+      <span id="offlineStatus" class="offline-status" role="status"></span>
     </section>
 
     <div id="noResults" class="no-results" style="display:none;">
@@ -94,7 +102,7 @@
           </div>
         </div>
         <div class="section-body cards-2">
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>What to do first</h4>
             <ul>
               <li>Read the challenge text carefully and extract keywords.</li>
@@ -104,7 +112,7 @@
               <li class="warning">If stuck for 10 to 15 minutes, switch challenge and return later.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Default command chain</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file challenge
 strings challenge | less
@@ -112,6 +120,249 @@ exiftool challenge
 binwalk challenge
 binwalk -e challenge
 xxd challenge | less</pre></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="stuck" class="section-panel stuck">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-label">I'm stuck</div>
+            <h2>From symptom to next step</h2>
+            <p class="muted">Find what you are looking at, read what it probably is, then work down the list.</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="content-card" data-belt="white"><h4>file says "data"</h4>
+            <p><strong>Probably:</strong> a missing or corrupted magic header, an unknown container, or raw bytes that still need carving.</p>
+            <ol>
+              <li>Read the first bytes and compare them against known <a href="https://en.wikipedia.org/wiki/List_of_file_signatures" target="_blank" rel="noopener noreferrer">file signatures</a>.</li>
+              <li>Run <code>binwalk</code> to spot embedded or appended formats.</li>
+              <li>Pull readable text with <code>strings</code>; a flag format or extension often leaks here.</li>
+              <li>Ask <a href="https://mark0.net/onlinetrid.html" target="_blank" rel="noopener noreferrer">TrID</a> or <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener noreferrer">CyberChef</a> magic to guess the type.</li>
+              <li class="warning">If bytes look high-entropy throughout, it may be compressed or encrypted, not a plain file.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">xxd challenge | head
+binwalk challenge
+strings -n 6 challenge | head -40</pre></div>
+          </article>
+          <article class="content-card" data-belt="white"><h4>Password-protected ZIP as the challenge file</h4>
+            <p><strong>Probably:</strong> a weak password meant to be cracked, or a hint hiding in the filenames or comment.</p>
+            <ol>
+              <li>List the contents first; filenames and the archive comment are readable without the password.</li>
+              <li>Try an empty password and obvious guesses from the challenge text.</li>
+              <li>Extract a crackable hash with <code>zip2john</code>.</li>
+              <li>Run it against <code>rockyou.txt</code> with John.</li>
+              <li class="warning">Check it is not ZipCrypto with a known-plaintext weakness before brute forcing for ages.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">zipinfo challenge
+unzip -l challenge
+zip2john challenge &gt; hash.txt
+john hash.txt --wordlist=/usr/share/wordlists/rockyou.txt</pre></div>
+            <p class="muted">On a fresh Kali, decompress the wordlist once with <code>gunzip</code> if only <code>rockyou.txt.gz</code> is present.</p>
+          </article>
+          <article class="content-card" data-belt="white"><h4>A string in an alphabet you do not recognise</h4>
+            <p><strong>Probably:</strong> Base32, Base58, Base85 or Base91 rather than Base64 (which is covered on the first-minute card).</p>
+            <ol>
+              <li>Count the character set: uppercase and digits 2-7 means Base32; no 0/O/I/l means Base58.</li>
+              <li>Paste it into CyberChef and let magic detect the base.</li>
+              <li>For Base32, decode locally with <code>basenc</code>.</li>
+              <li>For Base58, Base85 and Base91, use <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener noreferrer">CyberChef</a> or <a href="https://www.dcode.fr/en" target="_blank" rel="noopener noreferrer">dCode</a>, which have dedicated recipes.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">echo 'MZWGCZY=' | basenc --base32 -d</pre></div>
+          </article>
+          <article class="content-card" data-belt="orange"><h4>Image opens fine but nothing is visible</h4>
+            <p><strong>Probably:</strong> data in the metadata, in least-significant bits, in colour planes, or appended after the image.</p>
+            <ol>
+              <li>Read every metadata field with <code>exiftool</code>.</li>
+              <li>Check for appended archives or files with <code>binwalk</code>.</li>
+              <li>For PNG and BMP, test LSB and channel planes with <code>zsteg</code>.</li>
+              <li>For JPG, BMP and WAV, try <code>steghide</code> with a likely passphrase.</li>
+              <li>Upload to <a href="https://www.aperisolve.com/" target="_blank" rel="noopener noreferrer">Aperi'Solve</a> or <a href="https://georgeom.net/StegOnline/" target="_blank" rel="noopener noreferrer">StegOnline</a> to sweep planes at once.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">exiftool challenge
+binwalk challenge
+zsteg -a challenge
+steghide extract -sf challenge</pre></div>
+          </article>
+          <article class="content-card" data-belt="orange"><h4>Image will not open, or has a wrong header, CRC or height</h4>
+            <p><strong>Probably:</strong> a deliberately broken magic number, a bad CRC, or a shrunk height field hiding the lower part of the picture.</p>
+            <ol>
+              <li>Confirm the claimed type against the real bytes with <code>file</code> and a hex view.</li>
+              <li>For PNG, run <code>pngcheck -v</code> to pinpoint the broken chunk or CRC.</li>
+              <li>Fix a wrong magic number by editing the first bytes in a hex editor to the correct signature.</li>
+              <li>For a cropped PNG, raise the height in the IHDR chunk and recompute its CRC (CyberChef or a fixer script).</li>
+              <li>Confirm the repair by reopening or with <code>identify</code>.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file challenge
+pngcheck -v challenge
+xxd challenge | head
+identify challenge</pre></div>
+          </article>
+          <article class="content-card" data-belt="orange"><h4>Audio that sounds like noise or beeps</h4>
+            <p><strong>Probably:</strong> a spectrogram image, Morse, DTMF tones, or an SSTV transmission rather than real music.</p>
+            <ol>
+              <li>Open the spectrogram view in <a href="https://www.audacityteam.org/" target="_blank" rel="noopener noreferrer">Audacity</a> or <a href="https://www.sonicvisualiser.org/" target="_blank" rel="noopener noreferrer">Sonic Visualiser</a>; text often appears there.</li>
+              <li>Steady beeps of two lengths suggest Morse; decode by ear or with <code>multimon-ng</code>.</li>
+              <li>Phone-style dual tones suggest DTMF; decode the same way.</li>
+              <li>A warbling sweep suggests SSTV; decode the image in <code>qsstv</code>.</li>
+              <li class="warning"><code>multimon-ng</code> needs <code>sox</code> installed to read WAV files.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">multimon-ng -t wav -a MORSE_CW challenge.wav
+multimon-ng -t wav -a DTMF challenge.wav</pre></div>
+          </article>
+          <article class="content-card" data-belt="black"><h4>A disk image or memory dump</h4>
+            <p><strong>Probably:</strong> the flag sits in a file, a deleted entry, or process memory and needs the right forensic tool, not <code>strings</code> alone.</p>
+            <ol>
+              <li>Identify it with <code>file</code>; a disk image carves differently from a RAM capture.</li>
+              <li>For a disk image, list and recover entries with Sleuth Kit, or loop-mount it read-only. If <code>mmls</code> shows partitions, pass the start sector with <code>-o</code>.</li>
+              <li>For a memory dump, get the OS details and process list with Volatility 3.</li>
+              <li>Pull likely artefacts: command history, files, hashes and clipboard from memory.</li>
+              <li class="warning">As a fast first pass, <code>strings | grep</code> the flag format; it sometimes just works.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file challenge
+mmls challenge
+sudo mount -o ro,loop challenge /mnt
+tsk_recover challenge recovered/
+vol -f challenge windows.info
+vol -f challenge windows.pslist</pre></div>
+            <p class="muted">Use <code>linux.*</code> plugins instead of <code>windows.*</code> for a Linux capture.</p>
+          </article>
+          <article class="content-card" data-belt="black"><h4>A git repository or an archive with history</h4>
+            <p><strong>Probably:</strong> a secret that was committed and later removed, so it survives in an old commit, a branch, a stash or the reflog.</p>
+            <ol>
+              <li>Read every commit on every branch with <code>git log --oneline --all</code>.</li>
+              <li>Check <code>git stash list</code> and <code>git reflog</code> for work that is not on any branch.</li>
+              <li>Diff suspicious commits to see what a later commit deleted.</li>
+              <li>Search all history for the flag format with <code>git log -p</code> piped to grep.</li>
+              <li>If only a bare <code>.git</code> folder is given, commit nothing; just read it.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">git log --oneline --all
+git reflog
+git log -p --all | grep -i flag</pre></div>
+          </article>
+          <article class="content-card" data-belt="black"><h4>Ciphertext that looks random</h4>
+            <p><strong>Probably:</strong> either a classical cipher (if the statistics are skewed) or a block cipher in ECB mode (if equal blocks repeat).</p>
+            <ol>
+              <li>Measure the index of coincidence; near 0.066 hints at a mono-alphabetic cipher, near 0.038 at polyalphabetic or real randomness.</li>
+              <li>For a low score, estimate the key length (Kasiski or Friedman) and treat it as <a href="https://en.wikipedia.org/wiki/Vigen%C3%A8re_cipher" target="_blank" rel="noopener noreferrer">Vigen&egrave;re</a>-like.</li>
+              <li>View the hex in fixed-width blocks and look for identical 16-byte blocks, which betray AES-ECB.</li>
+              <li>Run the string through a cipher identifier on <a href="https://www.dcode.fr/en" target="_blank" rel="noopener noreferrer">dCode</a> or the <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener noreferrer">CyberChef</a> magic recipe.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">xxd -p -c 16 challenge | sort | uniq -cd</pre></div>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Huge pcap, no idea where to start</h4>
+            <p><strong>Probably:</strong> the flag sits in one small conversation hidden among background noise. Get an overview first, then zoom in.</p>
+            <ol>
+              <li>Grep the raw file for the flag format. It takes seconds and sometimes it is enough.</li>
+              <li>Statistics &gt; Protocol Hierarchy: look for the odd protocol out (FTP, TFTP, IRC, SMTP, unknown UDP).</li>
+              <li>Statistics &gt; Conversations, sort by bytes: follow the biggest stream and the strangest one.</li>
+              <li>File &gt; Export Objects &gt; HTTP / SMB / TFTP / IMF: save everything and run <code>file</code> on the results.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">capinfos capture.pcap
+strings -n 6 capture.pcap | grep -i -E "flag|ctf|pass"
+tshark -r capture.pcap -q -z io,phs
+tshark -r capture.pcap -q -z conv,tcp
+tshark -r capture.pcap -q --export-objects http,objects</pre></div>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>Everything is TLS, there is also a keys.log or sslkeylog file</h4>
+            <p><strong>Probably:</strong> it is an NSS key log (lines starting with <code>CLIENT_RANDOM</code> or <code>CLIENT_TRAFFIC_SECRET_0</code>). Load it and the HTTP inside becomes readable.</p>
+            <ol>
+              <li>Wireshark: Edit &gt; Preferences &gt; Protocols &gt; TLS &gt; (Pre)-Master-Secret log filename, pick the file.</li>
+              <li>Filter on <code>http || http2</code>. Green HTTP rows mean decryption works.</li>
+              <li>Still nothing: check the key log matches this capture (client random values) and that you have the whole handshake, not just the middle of a session.</li>
+              <li>Export Objects &gt; HTTP now also works on the decrypted traffic.</li>
+              <li>To share one file with your team, embed the keys into a pcapng.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">head -n 3 keys.log
+tshark -r capture.pcap -o tls.keylog_file:keys.log -Y "http || http2" -T fields -e http.host -e http.request.uri
+tshark -r capture.pcap -o tls.keylog_file:keys.log -q --export-objects http,objects
+editcap --inject-secrets tls,keys.log capture.pcap decrypted.pcapng</pre></div>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Lots of odd DNS names or ICMP pings with payload</h4>
+            <p><strong>Probably:</strong> data is smuggled out in chunks: in subdomain labels or in the ICMP data field. Pull the chunks out in order, join them, then decode.</p>
+            <ol>
+              <li>List the query names and look at the first label: hex, base32 or base64?</li>
+              <li>Keep only requests (no responses) so every chunk appears once, and keep the order. Use <code>uniq</code>, not <code>sort</code>.</li>
+              <li>For ICMP take only echo requests (type 8) and dump the data field as hex.</li>
+              <li>Join, decode, then run <code>file</code> on the result: it is often a zip or image, not text.</li>
+              <li>Chunks out of order? Look for a sequence number in the name or in the ICMP sequence field.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">tshark -r capture.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | head -n 20
+tshark -r capture.pcap -Y "dns.flags.response == 0" -T fields -e dns.qry.name | cut -d. -f1 | uniq | tr -d '\n' | xxd -r -p &gt; dns.bin
+tshark -r capture.pcap -Y "icmp.type == 8" -T fields -e data.data | tr -d ':\n' | xxd -r -p &gt; icmp.bin
+file dns.bin icmp.bin</pre></div>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Capture is full of USB packets</h4>
+            <p><strong>Probably:</strong> a USB keyboard. Each 8-byte HID report holds a modifier byte (byte 0) and a key code (byte 2). Decode the key codes to get the typed text.</p>
+            <ol>
+              <li>Find the keyboard: look at the device descriptors and the endpoint that sends small interrupt transfers.</li>
+              <li>Dump the report bytes. Newer Wireshark puts them in <code>usbhid.data</code>, older captures in <code>usb.capdata</code>: try both.</li>
+              <li>Map key codes: <code>04</code>-<code>1d</code> = a-z, <code>1e</code>-<code>27</code> = 1-9,0, <code>28</code> Enter, <code>2a</code> Backspace, <code>2c</code> Space. Modifier <code>02</code> or <code>20</code> = Shift.</li>
+              <li>Skip all-zero reports (key released) and apply backspaces, otherwise the flag looks garbled.</li>
+              <li>Reports not 8 bytes, or values that drift? It may be a mouse instead: plot the X/Y movement.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">tshark -r usb.pcap -Y "usbhid.data" -T fields -e usb.src -e usbhid.data
+tshark -r usb.pcap -Y "usb.capdata" -T fields -e usb.src -e usb.capdata</pre></div>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Photo to geolocate, but no GPS in the EXIF</h4>
+            <p><strong>Probably:</strong> the location is in the picture itself: signs, language, road markings, shop names, landmarks.</p>
+            <ol>
+              <li>Check all metadata groups once (XMP, IPTC, embedded thumbnail), not just GPS.</li>
+              <li>Reverse search the full image and crops of distinctive parts in <a href="https://lens.google/" target="_blank" rel="noopener noreferrer">Google Lens</a>, <a href="https://yandex.com/images/" target="_blank" rel="noopener noreferrer">Yandex Images</a> and <a href="https://www.bing.com/images" target="_blank" rel="noopener noreferrer">Bing Visual Search</a>.</li>
+              <li>Write down every readable clue: language, phone number format, side of the road, plate colours, chain stores.</li>
+              <li>Combine clues on the map: "pharmacy next to a church by a river" can be searched with <a href="https://overpass-turbo.eu/" target="_blank" rel="noopener noreferrer">Overpass Turbo</a>.</li>
+              <li>Confirm in Street View from the same angle before submitting.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">exiftool -a -u -G1 photo.jpg
+exiftool -b -ThumbnailImage photo.jpg &gt; thumb.jpg</pre></div>
+            <p class="muted">Only use the image to find a place. Do not try to identify real people in it.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>All you have is a username</h4>
+            <p><strong>Probably:</strong> the challenge author made an account on one or more platforms. Find which ones, then read them closely.</p>
+            <ol>
+              <li>Search the exact username in quotes, plus the event or challenge name.</li>
+              <li>Check which sites have that name with <code>sherlock</code> or <a href="https://whatsmyname.app/" target="_blank" rel="noopener noreferrer">WhatsMyName</a>. Many hits are false positives: open them.</li>
+              <li>On a real hit read bio, links, old posts, pinned items and profile picture. On GitHub also check repos, gists and commit history.</li>
+              <li>Look for a second identifier (email, other handle, site) and repeat with that.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">sherlock username
+curl -s https://api.github.com/users/username/repos</pre></div>
+            <p class="muted">Stay on accounts that are clearly made for the challenge. If a hit belongs to an uninvolved real person, drop it and leave them alone.</p>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>The page was deleted or changed</h4>
+            <p><strong>Probably:</strong> an older version still exists in an archive, a cache, or the history of a repository.</p>
+            <ol>
+              <li>Check page source, <code>robots.txt</code> and <code>sitemap.xml</code> of the current site first: old paths often linger.</li>
+              <li>List every Wayback capture with the CDX API instead of clicking through the calendar.</li>
+              <li>Try <a href="https://archive.ph/" target="_blank" rel="noopener noreferrer">archive.today</a> as well: it has different snapshots.</li>
+              <li>Site lives on GitHub or GitLab? Read the commit history: deleted content is still in old commits.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">curl -s "https://web.archive.org/cdx/search/cdx?url=example.com/*&amp;fl=timestamp,original&amp;collapse=urlkey"
+curl -s "https://web.archive.org/cdx/search/cdx?url=example.com/page&amp;fl=timestamp,digest"
+git log -p --all -- path/to/file</pre></div>
+            <p class="muted">Use archives of sites made for the challenge. Do not dig through the history of uninvolved people.</p>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Need a date or time from shadows, a timetable or a timestamp</h4>
+            <p><strong>Probably:</strong> the location is known or guessable, and sun position or a schedule narrows the time down.</p>
+            <ol>
+              <li>Raw number? Try it as a Unix timestamp first (seconds, or milliseconds if 13 digits).</li>
+              <li>Shadows: sun elevation = atan(object height / shadow length). Shadow direction gives the sun azimuth.</li>
+              <li>Put location and candidate date in <a href="https://www.suncalc.org/" target="_blank" rel="noopener noreferrer">SunCalc</a> and slide the time until elevation and azimuth match.</li>
+              <li>Timetables: find an old version through the Wayback Machine and match a departure to the clue.</li>
+              <li>Check time zone and daylight saving time with <a href="https://www.timeanddate.com/" target="_blank" rel="noopener noreferrer">timeanddate.com</a>: an hour off is the classic mistake.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">date -u -d @1700000000
+python3 -c "import math; print(math.degrees(math.atan(1.8/2.5)))"</pre></div>
+            <p class="muted">Work only with photos and sources supplied by the challenge. Do not try to work out where or when real people were.</p>
           </article>
         </div>
       </section>
@@ -130,7 +381,7 @@ xxd challenge | less</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>What to try</h4>
             <ul>
               <li>Check the real file type instead of trusting the extension.</li>
@@ -144,7 +395,7 @@ xxd challenge | less</pre></div>
               <li>Scan for <a href="https://en.wikipedia.org/wiki/QR_code" target="_blank" rel="noopener noreferrer">QR codes</a> hidden in images or documents.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Useful commands</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">file suspicious.pdf
 strings suspicious.pdf | grep -i flag
@@ -154,7 +405,7 @@ binwalk -e suspicious.pdf
 foremost -i suspicious.pdf -o output/
 hexdump -C suspicious.pdf | less</pre></div>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Classic trick</h4>
             <p>A PDF may actually contain a ZIP archive or an image payload.</p>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">mv challenge.pdf challenge.zip
@@ -178,7 +429,7 @@ unzip challenge.zip</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Quick checks</h4>
             <ul>
               <li>View page source and inspect network requests in <a href="https://developer.chrome.com/docs/devtools/open" target="_blank" rel="noopener noreferrer">DevTools</a> or <a href="https://portswigger.net/burp" target="_blank" rel="noopener noreferrer">Burp</a>.</li>
@@ -189,7 +440,7 @@ unzip challenge.zip</pre></div>
               <li>Try <a href="https://portswigger.net/web-security/server-side-template-injection" target="_blank" rel="noopener noreferrer">SSTI</a>, <a href="https://en.wikipedia.org/wiki/Server-side_request_forgery" target="_blank" rel="noopener noreferrer">SSRF</a>, <a href="https://en.wikipedia.org/wiki/Code_injection#Shell_injection" target="_blank" rel="noopener noreferrer">command injection</a>, and <a href="https://portswigger.net/web-security/deserialization" target="_blank" rel="noopener noreferrer">deserialization</a> attacks.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Payload ideas</h4>
             <div class="terminal"><div class="terminal-header">Payloads<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">' OR 1=1--
 "&gt;&lt;script&gt;alert(1)&lt;/script&gt;
@@ -199,7 +450,7 @@ unzip challenge.zip</pre></div>
 $(id)</pre></div>
             <p class="muted">Use only inside the challenge environment and where the challenge scope allows it.</p>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Useful flow</h4>
             <ul>
               <li>Proxy the traffic through Burp Suite.</li>
@@ -225,7 +476,7 @@ $(id)</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Look for</h4>
             <ul>
               <li><a href="https://en.wikipedia.org/wiki/Base64" target="_blank" rel="noopener noreferrer">Base64</a> endings like <code>=</code> or <code>==</code>.</li>
@@ -237,7 +488,7 @@ $(id)</pre></div>
               <li><a href="https://en.wikipedia.org/wiki/Cryptographic_hash_function" target="_blank" rel="noopener noreferrer">Hash</a> values to crack with <a href="https://crackstation.net/" target="_blank" rel="noopener noreferrer">CrackStation</a> or <a href="https://hashcat.net/hashcat/" target="_blank" rel="noopener noreferrer">hashcat</a>.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Default approach</h4>
             <ul>
               <li>Try <a href="https://gchq.github.io/CyberChef/" target="_blank" rel="noopener noreferrer">CyberChef</a> first.</li>
@@ -246,13 +497,13 @@ $(id)</pre></div>
               <li>Search exact patterns or separators that look familiar.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Quick examples</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">echo 'ZmxhZ3t0ZXN0fQ==' | base64 -d
 python3 -c "print(bytes.fromhex('666c61677b746573747d').decode())"
 echo -n 'text' | md5sum
 echo -n 'text' | sha256sum
-openssl rsautl -decrypt -inkey priv.pem -in flag.enc</pre></div>
+openssl pkeyutl -decrypt -inkey priv.pem -in flag.enc</pre></div>
           </article>
         </div>
       </section>
@@ -270,7 +521,7 @@ openssl rsautl -decrypt -inkey priv.pem -in flag.enc</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>What to inspect</h4>
             <ul>
               <li>Run <code>strings</code> first to find messages, hints, and comparisons.</li>
@@ -279,7 +530,7 @@ openssl rsautl -decrypt -inkey priv.pem -in flag.enc</pre></div>
               <li>Use <a href="https://en.wikipedia.org/wiki/Ltrace" target="_blank" rel="noopener noreferrer">ltrace</a> and <a href="https://en.wikipedia.org/wiki/Strace" target="_blank" rel="noopener noreferrer">strace</a> to observe behavior.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Useful commands</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">strings binary | less
 ltrace ./binary
@@ -287,7 +538,7 @@ strace ./binary
 chmod +x binary
 ./binary</pre></div>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Common patterns</h4>
             <ul>
               <li>Hardcoded comparisons</li>
@@ -312,7 +563,7 @@ chmod +x binary
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="black">
             <h4>What to look for</h4>
             <ul>
               <li>Binary protections: <a href="https://en.wikipedia.org/wiki/Executable-space_protection" target="_blank" rel="noopener noreferrer">NX</a>, <a href="https://en.wikipedia.org/wiki/Position-independent_code" target="_blank" rel="noopener noreferrer">PIE</a>, <a href="https://en.wikipedia.org/wiki/Stack_buffer_overflow#Stack_canaries" target="_blank" rel="noopener noreferrer">canaries</a>, <a href="https://www.redhat.com/en/blog/hardening-elf-binaries-using-relocation-read-only-relro" target="_blank" rel="noopener noreferrer">RELRO</a>, and <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization" target="_blank" rel="noopener noreferrer">ASLR</a>.</li>
@@ -321,13 +572,13 @@ chmod +x binary
               <li>How the process behaves under <a href="https://en.wikipedia.org/wiki/GNU_Debugger" target="_blank" rel="noopener noreferrer">GDB</a>.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="black">
             <h4>Useful commands</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">checksec binary
 gdb ./binary
 python3 solve.py</pre></div>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="black">
             <h4>Reminder</h4>
             <p>Even partial progress matters. A protection check, a controlled crash, or a useful symbol can tell you what kind of exploit path the author expected.</p>
           </article>
@@ -349,7 +600,7 @@ python3 solve.py</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>What to try</h4>
             <ul>
               <li>Search exact usernames, domains, filenames, and unusual phrases.</li>
@@ -360,16 +611,16 @@ python3 solve.py</pre></div>
               <li>Use <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Google Maps</a> or <a href="https://www.google.com/streetview/" target="_blank" rel="noopener noreferrer">Street View</a> for geolocation challenges.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Useful searches</h4>
-            <div class="terminal"><div class="terminal-header">Search queries<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">site:example.com
-site:example.com filetype:pdf
+            <div class="terminal"><div class="terminal-header">Search queries<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">site:{{TARGET}}
+site:{{TARGET}} filetype:pdf
 "exact phrase"
 intitle:index.of backup
-whois example.com
+whois {{TARGET}}
 exiftool image.jpg</pre></div>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="white">
             <h4>Common clue types</h4>
             <ul>
               <li>Challenge names that act as search hints</li>
@@ -394,7 +645,7 @@ exiftool image.jpg</pre></div>
           </div>
         </div>
         <div class="section-body">
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>What to look for</h4>
             <ul>
               <li>Open pcap files in <a href="https://www.wireshark.org/" target="_blank" rel="noopener noreferrer">Wireshark</a> and follow <a href="https://en.wikipedia.org/wiki/Transmission_Control_Protocol" target="_blank" rel="noopener noreferrer">TCP</a> or <a href="https://en.wikipedia.org/wiki/Hypertext_Transfer_Protocol" target="_blank" rel="noopener noreferrer">HTTP</a> streams.</li>
@@ -404,21 +655,153 @@ exiftool image.jpg</pre></div>
               <li>Identify unusual ports, protocols, or <a href="https://en.wikipedia.org/wiki/Covert_channel" target="_blank" rel="noopener noreferrer">covert channels</a>.</li>
             </ul>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Useful commands</h4>
             <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">wireshark capture.pcap
 tshark -r capture.pcap -Y "http" -T fields -e http.request.uri
 tshark -r capture.pcap -Y "dns" -T fields -e dns.qry.name
 tcpdump -r capture.pcap -A | less
-nmap -sV target_ip</pre></div>
+nmap -sV {{TARGET}}</pre></div>
           </article>
-          <article class="content-card">
+          <article class="content-card" data-belt="orange">
             <h4>Wireshark filters</h4>
             <div class="terminal"><div class="terminal-header">Wireshark filters<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">http.request.method == "POST"
 tcp.stream eq 0
 dns.qry.name contains "flag"
 ftp.request.command == "PASS"
-ip.addr == 10.0.0.1</pre></div>
+ip.addr == {{TARGET}}
+ip.addr == {{TARGET}} &amp;&amp; ip.addr == {{LHOST}}
+!(ip.addr == {{LHOST}})</pre></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="oddities" class="section-panel oddities">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-label">Out of the box</div>
+            <h2>When it is not a normal challenge</h2>
+            <p class="muted">Strange codes, strange languages, and clues that are not in the file.</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="content-card" data-belt="orange">
+            <h4>Odd QR codes and barcodes</h4>
+            <ul>
+              <li>Square with three corner boxes: <a href="https://en.wikipedia.org/wiki/QR_code" target="_blank" rel="noopener noreferrer">QR</a>. Bullseye in the centre: <a href="https://en.wikipedia.org/wiki/Aztec_Code" target="_blank" rel="noopener noreferrer">Aztec</a>. L-shaped solid border: <a href="https://en.wikipedia.org/wiki/Data_Matrix" target="_blank" rel="noopener noreferrer">Data Matrix</a>. Wide stacked rows: <a href="https://en.wikipedia.org/wiki/PDF417" target="_blank" rel="noopener noreferrer">PDF417</a>.</li>
+              <li><code>zbarimg</code> handles QR and 1D barcodes. For Aztec, Data Matrix and PDF417 use the <a href="https://zxing.org/w/decode.jspx" target="_blank" rel="noopener noreferrer">ZXing online decoder</a> or a phone app.</li>
+              <li>Will not scan? Invert colours, add a white border, flip it, scale it up, or turn it to pure black and white.</li>
+              <li>Split into pieces? Stitch them side by side or on top of each other, then scan.</li>
+              <li>Damaged or partly erased? Rebuild it by hand in <a href="https://merri.cx/qrazybox/" target="_blank" rel="noopener noreferrer">QRazyBox</a>; QR error correction can recover up to about 30%.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">zbarimg --raw -q qr.png
+convert qr.png -negate inverted.png
+convert qr.png -bordercolor white -border 40 bordered.png
+convert qr.png -flop mirrored.png
+convert qr.png -colorspace Gray -threshold 50% bw.png
+convert qr.png -scale 400% big.png
+convert part1.png part2.png +append joined.png
+convert top.png bottom.png -append joined.png</pre></div>
+            <p class="muted">Corner boxes missing or in the wrong corner means the code is mirrored or cropped.</p>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Polyglot files</h4>
+            <p>One file can be valid as two formats at once, for example an image that is also a ZIP, or a PDF with a script or archive inside.</p>
+            <ul>
+              <li>ZIP is read from the end, so ZIP data can sit behind any image or PDF.</li>
+              <li>Look at both the start and the end of the file for <a href="https://en.wikipedia.org/wiki/List_of_file_signatures" target="_blank" rel="noopener noreferrer">signatures</a>: <code>PK</code>, <code>%PDF</code>, <code>‰PNG</code>, <code>GIF89a</code>, <code>7z¼¯</code>.</li>
+              <li>Open the same file with several programs: image viewer, archive tool, PDF reader, browser, text editor.</li>
+              <li>Data after the image end marker (<code>IEND</code> for PNG, <code>FF D9</code> for JPEG) is a strong hint.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">unzip -l image.png
+7z l image.png
+tail -c 512 image.png | xxd
+grep -abo 'PK' image.png | head
+grep -abo '%PDF' image.png
+pdfinfo image.png</pre></div>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>Esoteric languages by sight</h4>
+            <ul>
+              <li><a href="https://esolangs.org/wiki/Brainfuck" target="_blank" rel="noopener noreferrer">Brainfuck</a>: only <code>+-&lt;&gt;[].,</code>, like <code>++++[&gt;++++&lt;-]&gt;.</code></li>
+              <li><a href="https://esolangs.org/wiki/Ook!" target="_blank" rel="noopener noreferrer">Ook!</a>: <code>Ook. Ook? Ook! Ook.</code> repeated. It is Brainfuck in disguise.</li>
+              <li><a href="https://esolangs.org/wiki/Whitespace" target="_blank" rel="noopener noreferrer">Whitespace</a>: file looks empty but has a size; only spaces, tabs and newlines.</li>
+              <li><a href="https://esolangs.org/wiki/Piet" target="_blank" rel="noopener noreferrer">Piet</a>: image of coloured blocks, like abstract art in a few bright colours.</li>
+              <li><a href="https://esolangs.org/wiki/Malbolge" target="_blank" rel="noopener noreferrer">Malbolge</a>: dense soup of printable ASCII full of quotes, backticks and brackets.</li>
+              <li><a href="https://esolangs.org/wiki/JSFuck" target="_blank" rel="noopener noreferrer">JSFuck</a>: only <code>[]()!+</code>, like <code>(![]+[])[+[]]</code>, often very long.</li>
+              <li><a href="https://esolangs.org/wiki/Befunge" target="_blank" rel="noopener noreferrer">Befunge</a>: 2D grid with arrows <code>&gt;v&lt;^</code> and <code>@</code> as end, like <code>"!iH"&gt;:#,_@</code></li>
+            </ul>
+            <p>Run them in <a href="https://tio.run/" target="_blank" rel="noopener noreferrer">Try It Online</a> or decode with <a href="https://www.dcode.fr/en" target="_blank" rel="noopener noreferrer">dCode</a>. Not sure which one? Try <a href="https://www.dcode.fr/cipher-identifier" target="_blank" rel="noopener noreferrer">dCode cipher identifier</a>.</p>
+            <p class="muted">Do not paste JSFuck straight into your browser console; decode it to readable JavaScript first.</p>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>Invisible text</h4>
+            <ul>
+              <li>Zero width characters (<code>U+200B</code>, <code>U+200C</code>, <code>U+200D</code>, <code>U+FEFF</code>) hide bits inside normal looking text. Decode with the <a href="https://330k.github.io/misc_tools/unicode_steganography.html" target="_blank" rel="noopener noreferrer">Unicode steganography tool</a>.</li>
+              <li>Trailing spaces and tabs at line ends can be binary (space = 0, tab = 1) or <a href="https://darkside.com.au/snow/" target="_blank" rel="noopener noreferrer">SNOW</a> encoding.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Homoglyph" target="_blank" rel="noopener noreferrer">Homoglyphs</a>: Cyrillic <code>а</code> looks like Latin <code>a</code>. Which letters are swapped can spell the message.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Tags_(Unicode_block)" target="_blank" rel="noopener noreferrer">Unicode tags</a> (<code>U+E0000</code> to <code>U+E007F</code>) are invisible copies of ASCII; subtract <code>0xE0000</code> to read them.</li>
+              <li>Text the same colour as the background, tiny fonts, or text outside the page: select all and copy into a plain editor.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">cat -A message.txt | less
+python3 -c "import sys,unicodedata as u; [print(hex(ord(c)), u.name(c,'?')) for c in open(sys.argv[1],encoding='utf-8').read() if ord(c)&gt;126]" message.txt
+python3 -c "import sys; print(''.join(chr(ord(c)-0xE0000) for c in open(sys.argv[1],encoding='utf-8').read() if 0xE0000&lt;=ord(c)&lt;=0xE007F))" message.txt
+stegsnow -C message.txt</pre></div>
+            <p class="muted">In <code>cat -A</code> output a tab shows as <code>^I</code> and each line end as <code>$</code>.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Visual and symbol ciphers</h4>
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Pigpen_cipher" target="_blank" rel="noopener noreferrer">Pigpen</a>: angles and boxes, some with a dot.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Flag_semaphore" target="_blank" rel="noopener noreferrer">Semaphore</a>: figure holding two flags at different angles.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Braille" target="_blank" rel="noopener noreferrer">Braille</a>: 2 by 3 dot grids, or Unicode like <code>⠋⠇⠁⠛</code>.</li>
+              <li><a href="https://en.wikipedia.org/wiki/International_maritime_signal_flags" target="_blank" rel="noopener noreferrer">Maritime signal flags</a>: rows of coloured flags, one letter each.</li>
+              <li><a href="https://en.wikipedia.org/wiki/DNA_and_RNA_codon_tables" target="_blank" rel="noopener noreferrer">DNA codons</a>: only <code>ACGT</code> (or <code>ACGU</code>) in groups of three, each codon maps to one amino acid letter.</li>
+              <li>Music notes: note names can spell letters (<code>A</code> to <code>G</code>, German <code>H</code>), or positions on the staff map to letters.</li>
+              <li>Unknown symbols: count distinct symbols. 26 or so means a letter substitution; then solve by frequency.</li>
+            </ul>
+            <p>Most of these have a decoder with a clickable symbol table on <a href="https://www.dcode.fr/en" target="_blank" rel="noopener noreferrer">dCode</a>.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Clues outside the challenge file</h4>
+            <ul>
+              <li>The challenge title, description, point value and author name are often hints or puns.</li>
+              <li>Read page source and comments of the CTF platform's challenge page, not only the file.</li>
+              <li>Check the event slides, posters, sponsor stands, Discord channel topics and pinned messages, and scoreboard text.</li>
+              <li>Odd capitals, misspellings or a strange word in the description usually mean something.</li>
+              <li>Search the author's handle together with the challenge title; they may reuse themes.</li>
+              <li class="warning">Stay within the event rules. Do not attack the platform, the scoreboard or other teams. When unsure whether something is in scope, ask an organiser.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Number puzzles</h4>
+            <ul>
+              <li><a href="https://en.wikipedia.org/wiki/Telephone_keypad" target="_blank" rel="noopener noreferrer">Phone keypad</a>: <code>44 33 555 555 666</code> is HELLO (repeat count), or <code>4-2 3-2</code> means key then position.</li>
+              <li>A1Z26: numbers 1 to 26 only, like <code>6 12 1 7</code> = FLAG.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Periodic_table" target="_blank" rel="noopener noreferrer">Periodic table</a>: numbers 1 to 118, map to element symbols, like <code>9 53</code> = F I.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Book_cipher" target="_blank" rel="noopener noreferrer">Book cipher</a>: triples like <code>12:4:2</code> mean page, line, word. Find the text named in the challenge.</li>
+              <li>GPS: <code>52.0907, 5.1214</code> or <code>52°05'26"N</code>. Paste into a map and look at what is there.</li>
+              <li><a href="https://en.wikipedia.org/wiki/Unix_time" target="_blank" rel="noopener noreferrer">Unix time</a>: 10 digits starting with <code>1</code> (13 digits for milliseconds).</li>
+              <li><a href="https://en.wikipedia.org/wiki/ISBN" target="_blank" rel="noopener noreferrer">ISBN</a>: 10 or 13 digits, often starting with <code>978</code>. Look up the book.</li>
+              <li>Also try the numbers as ASCII codes (<code>102 108 97 103</code>), hex, octal or in another base.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">date -u -d @1700000000
+python3 -c "print(''.join(chr(int(n)+64) for n in '6 12 1 7'.split()))"
+python3 -c "print(''.join(chr(int(n)) for n in '102 108 97 103'.split()))"</pre></div>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>When nothing works</h4>
+            <ol>
+              <li>Reread the title and description out loud. Every odd word is a hint until proven otherwise.</li>
+              <li>Write down what you know for certain and what you only assumed.</li>
+              <li>Try the obvious: is the flag just visible, in the filename, or reversed?</li>
+              <li>Reverse it, rotate it, mirror it, read it in columns or every Nth character.</li>
+              <li>Count things: characters, lines, colours, symbols. The count can be the clue.</li>
+              <li>Combine layers: the output of one decoding is often the input of the next.</li>
+              <li>Paste a strange string into a search engine with quotes.</li>
+              <li>Explain the challenge to a teammate who has not seen it.</li>
+              <li class="warning">Still stuck after 15 minutes: park it, note what you tried, and pick another challenge.</li>
+            </ol>
           </article>
         </div>
       </section>
@@ -489,6 +872,186 @@ ip.addr == 10.0.0.1</pre></div>
         </div>
       </section>
 
+      <section id="references" class="section-panel references">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-label">Go deeper</div>
+            <h2>References for the harder challenges</h2>
+            <p class="muted">Established guides for topics this page does not cover itself. These need an internet connection.</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="content-card" data-belt="white">
+            <h4>Web security learning</h4>
+            <ul>
+              <li><a href="https://portswigger.net/web-security/learning-paths" target="_blank" rel="noopener noreferrer">PortSwigger learning paths</a>: Structured topic order; open before the event to fill gaps.</li>
+              <li><a href="https://owasp.org/www-project-top-ten/" target="_blank" rel="noopener noreferrer">OWASP Top 10</a>: Quick names for common web bug classes.</li>
+              <li><a href="https://cheatsheetseries.owasp.org/" target="_blank" rel="noopener noreferrer">OWASP Cheat Sheet Series</a>: Short per-topic pages on how features should work.</li>
+              <li><a href="https://book.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks</a>: Search a service, port or technology name you just found.</li>
+              <li><a href="https://github.com/swisskyrepo/PayloadsAllTheThings" target="_blank" rel="noopener noreferrer">PayloadsAllTheThings</a>: Reference lists per bug class once you know which one.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Binary exploitation and reversing docs</h4>
+            <ul>
+              <li><a href="https://docs.pwntools.com/en/stable/intro.html" target="_blank" rel="noopener noreferrer">pwntools getting started</a>: First stop when writing a script to talk to a service.</li>
+              <li><a href="https://ir0nstone.gitbook.io/notes" target="_blank" rel="noopener noreferrer">ir0nstone notes</a>: Readable binary exploitation explanations, beginner to advanced.</li>
+              <li><a href="https://guyinatuxedo.github.io/" target="_blank" rel="noopener noreferrer">Nightmare</a>: Course built from past CTF binaries; learn by category.</li>
+              <li><a href="https://www.felixcloutier.com/x86/" target="_blank" rel="noopener noreferrer">x86 instruction reference</a>: Look up an unfamiliar instruction in a disassembly.</li>
+              <li><a href="https://dogbolt.org/" target="_blank" rel="noopener noreferrer">Dogbolt decompiler explorer</a>: Compare several decompilers' output for a small binary.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>Linux and Windows privilege references</h4>
+            <ul>
+              <li><a href="https://gtfobins.org/" target="_blank" rel="noopener noreferrer">GTFOBins</a>: Check what a Unix binary allowed by sudo or SUID can do.</li>
+              <li><a href="https://lolbas-project.github.io/" target="_blank" rel="noopener noreferrer">LOLBAS</a>: Same idea for built-in Windows binaries and scripts.</li>
+              <li><a href="https://hacktricks.wiki/en/linux-hardening/main-system-information/linux-privilege-escalation-checklist.html" target="_blank" rel="noopener noreferrer">HackTricks Linux checklist</a>: Work through it when stuck as a low-privilege Linux user.</li>
+              <li><a href="https://hacktricks.wiki/en/windows-hardening/checklist-windows-privilege-escalation.html" target="_blank" rel="noopener noreferrer">HackTricks Windows checklist</a>: Same, for a low-privilege Windows shell.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="black">
+            <h4>Active Directory and cloud</h4>
+            <ul>
+              <li><a href="https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview" target="_blank" rel="noopener noreferrer">Microsoft AD DS overview</a>: Learn the AD vocabulary: domains, forests, DCs, trusts.</li>
+              <li><a href="https://www.thehacker.recipes/" target="_blank" rel="noopener noreferrer">The Hacker Recipes</a>: Well organised AD and Kerberos reference; browse by topic.</li>
+              <li><a href="https://hacktricks.wiki/en/windows-hardening/active-directory-methodology/index.html" target="_blank" rel="noopener noreferrer">HackTricks AD methodology</a>: Overview when a challenge hands you a domain account.</li>
+              <li><a href="https://wadcoms.github.io/" target="_blank" rel="noopener noreferrer">WADComs</a>: Filter Windows/AD tooling by what credentials you hold.</li>
+              <li><a href="https://cloud.hacktricks.wiki/" target="_blank" rel="noopener noreferrer">HackTricks Cloud</a>: AWS, Azure and GCP notes when a cloud key turns up.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="orange">
+            <h4>Crypto</h4>
+            <ul>
+              <li><a href="https://cryptohack.org/" target="_blank" rel="noopener noreferrer">CryptoHack</a>: Hands-on crypto lessons; best preparation for crypto challenges.</li>
+              <li><a href="https://cryptopals.com/" target="_blank" rel="noopener noreferrer">Cryptopals</a>: Classic exercise sets on real-world crypto mistakes.</li>
+              <li><a href="https://www.pycryptodome.org/" target="_blank" rel="noopener noreferrer">PyCryptodome docs</a>: Python API for AES, RSA and helpers like <code>long_to_bytes</code>.</li>
+              <li><a href="https://doc.sagemath.org/html/en/reference/" target="_blank" rel="noopener noreferrer">SageMath reference</a>: Number theory and lattice functions for heavier RSA maths.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Practice platforms and write-up archives</h4>
+            <ul>
+              <li><a href="https://picoctf.org/" target="_blank" rel="noopener noreferrer">picoCTF</a>: Beginner-friendly practice gym; good warm-up for new team members.</li>
+              <li><a href="https://github.com/osirislab/ctf101" target="_blank" rel="noopener noreferrer">CTF 101</a>: Plain introductions to every CTF category; read beforehand.</li>
+              <li><a href="https://ctftime.org/writeups" target="_blank" rel="noopener noreferrer">CTFtime write-ups</a>: Search a challenge name or technique to see how others solved it.</li>
+              <li><a href="https://overthewire.org/wargames/" target="_blank" rel="noopener noreferrer">OverTheWire wargames</a>: Linux command line practice; start with Bandit.</li>
+              <li><a href="https://github.com/sajjadium/ctf-archives" target="_blank" rel="noopener noreferrer">ctf-archives</a>: Source files of past CTF challenges for offline practice.</li>
+              <li><a href="https://tryhackme.com/" target="_blank" rel="noopener noreferrer">TryHackMe</a>: Guided browser-based rooms for beginners and intermediates.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="prep" class="section-panel prep">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-label">Before the event</div>
+            <h2>Kali and laptop checklist</h2>
+            <p class="muted">Do this at home. Evening time is for solving, not for installing.</p>
+          </div>
+        </div>
+        <div class="section-body">
+          <article class="content-card" data-belt="white">
+            <h4>A week before</h4>
+            <ul>
+              <li>Pick a laptop with no work data, VPN or company accounts on it. If you only have a work laptop, ask your employer first.</li>
+              <li>Install a hypervisor (<a href="https://www.virtualbox.org/" target="_blank" rel="noopener noreferrer">VirtualBox</a> or VMware) and a <a href="https://www.kali.org/get-kali/#kali-virtual-machines" target="_blank" rel="noopener noreferrer">Kali VM image</a>. Boot it once and change the default password.</li>
+              <li>Buy or borrow an ethernet adapter if your laptop has no RJ45 port. Plug it in at home and check the host sees a wired link.</li>
+              <li>Join the organiser's Discord server and turn on notifications for the announcements channel, on laptop and phone.</li>
+              <li>Agree on team name, team size (max 5) and one shared notes document.</li>
+              <li class="warning">Read the rules and scope. Only the targets the organiser names are in scope; other teams, the venue network and the scoreboard are not.</li>
+            </ul>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>The day before</h4>
+            <ul>
+              <li>Update the VM and install the tools below; venue wifi is no place for a 2 GB upgrade.</li>
+              <li>Take a fresh VM snapshot after updating.</li>
+              <li>Charge the laptop, pack charger, ethernet adapter, cable and a mouse.</li>
+              <li>Log in to Discord and the CTF platform once, so passwords and 2FA are not a surprise.</li>
+              <li>Open this page once while online so it works offline at the venue.</li>
+              <li>Close or log out of personal and work accounts you do not need in the VM browser.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">sudo apt update
+sudo apt full-upgrade -y
+df -h /</pre></div>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>VM settings</h4>
+            <ul>
+              <li><strong>Snapshot:</strong> take one named &quot;clean&quot; before the event. If the VM breaks, roll back instead of debugging it.</li>
+              <li><strong>Network:</strong> NAT by default; the VM is then not directly reachable by others on the venue network. Switch to bridged only if the organiser says challenges must reach your VM.</li>
+              <li><strong>Memory and CPU:</strong> 4 GB RAM and 2 CPUs minimum; 8 GB if the host has 16 GB. Ghidra and Wireshark are hungry.</li>
+              <li><strong>Clipboard:</strong> enable bidirectional clipboard and drag and drop; this needs guest additions or open-vm-tools.</li>
+              <li><strong>Shared folder:</strong> one dedicated folder for challenge files, not your whole home directory. In VirtualBox it shows up under <code>/media/sf_&lt;name&gt;</code>.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">sudo apt install -y virtualbox-guest-x11
+sudo apt install -y open-vm-tools-desktop
+sudo usermod -aG vboxsf $USER</pre></div>
+            <p class="muted">First line for VirtualBox, second for VMware; install only the one you use. The group change for shared folders applies after you log out and back in.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Install and test tools</h4>
+            <p>Kali has most of these already; installing again is harmless. Then check each one starts.</p>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">sudo apt install -y binwalk libimage-exiftool-perl steghide foremost pngcheck zbar-tools
+sudo apt install -y john hashcat wireshark ghidra gdb wordlists ufw
+sudo apt install -y sleuthkit multimon-ng sox stegsnow sherlock qsstv imagemagick poppler-utils tshark pipx ruby
+sudo gem install zsteg
+pipx install volatility3
+exiftool -ver
+binwalk --help
+steghide --version
+john --list=build-info
+command -v foremost pngcheck zbarimg hashcat wireshark ghidra gdb</pre></div>
+            <p class="muted">Package names checked against <a href="https://www.kali.org/tools/" target="_blank" rel="noopener noreferrer">kali.org/tools</a> and <a href="https://pkg.kali.org/" target="_blank" rel="noopener noreferrer">pkg.kali.org</a>. The last line prints a path for every tool it finds; a missing line means a missing tool.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Offline copies to bring</h4>
+            <ul>
+              <li>This page: open it once online; it then loads offline.</li>
+              <li>CyberChef: download the release zip from <a href="https://github.com/gchq/CyberChef/releases" target="_blank" rel="noopener noreferrer">GitHub releases</a>, unzip it in the VM and open the HTML file in the browser.</li>
+              <li>rockyou: ships compressed at <code>/usr/share/wordlists/rockyou.txt.gz</code>; unpack it at home.</li>
+              <li>Man pages work offline; save the ones you rely on as text in your notes folder.</li>
+              <li>Cheat sheets, Python docs and your own scripts from earlier CTFs, in one folder.</li>
+            </ul>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz
+ls -lh /usr/share/wordlists/
+mkdir -p ~/ctf/docs
+man binwalk | col -b &gt; ~/ctf/docs/binwalk.txt
+man steghide | col -b &gt; ~/ctf/docs/steghide.txt</pre></div>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>On arrival</h4>
+            <ol>
+              <li>Plug in the wired connection; use wifi only as fallback.</li>
+              <li>Turn on the host firewall (Windows Defender Firewall, macOS firewall) and the one in the VM. You share this network with strangers.</li>
+              <li>Find your own IP and check you can reach the target.</li>
+              <li>Open the shared notes doc; write down the flag format, the scoreboard URL and the target IPs.</li>
+              <li>Split roles: one submitter and notes keeper, the rest by category.</li>
+              <li>Watch the Discord announcements channel for hints, fixes and scope changes.</li>
+            </ol>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">ip -br addr
+ip route
+ping -c 3 {{TARGET}}
+sudo ufw default deny incoming
+sudo ufw enable
+sudo ufw status verbose</pre></div>
+            <p class="muted">If you switch the VM to bridged, it gets its own IP on the venue network; check it again with the first command.</p>
+            <p class="muted">Blocking incoming traffic does not stop you reaching targets. Only add an allow rule if a challenge asks for a connection back to you.</p>
+          </article>
+          <article class="content-card" data-belt="white">
+            <h4>Share files with your team</h4>
+            <p>Serve one folder with only challenge files in it. Teammates on the same network open the address; stop it with Ctrl+C when done.</p>
+            <div class="terminal"><div class="terminal-header">Terminal<span class="terminal-dots"><span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span></span></div><pre class="command-block">mkdir -p ~/ctf/share
+python3 -m http.server 8000 --bind {{LHOST}} --directory ~/ctf/share
+curl -O http://{{LHOST}}:8000/challenge
+sudo ufw allow from TEAMMATE_IP to any port 8000 proto tcp</pre></div>
+            <p class="muted">The VM must be in bridged mode for this. Everyone on the network can reach the server unless the firewall limits it.</p>
+          </article>
+        </div>
+      </section>
+
       <section id="team" class="section-panel tips">
         <div class="section-header">
           <div class="section-header-left">
@@ -532,6 +1095,6 @@ ip.addr == 10.0.0.1</pre></div>
     </svg>
     <button id="scrollTop" class="scroll-top" type="button" aria-label="Scroll to top">&#8593;</button>
   </div>
-  <script src="index.js"></script>
+  <script src="index.js?v=2"></script>
 </body>
 </html>

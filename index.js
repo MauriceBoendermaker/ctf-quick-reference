@@ -91,43 +91,64 @@ function highlightText(el, q) {
   });
 }
 
-searchInput.addEventListener('input', () => {
+const beltButtons = document.querySelectorAll('.belt-btn');
+let activeBelt = 'all';
+
+// Search text and belt level work together; cards without a belt always pass the belt filter
+function applyFilters() {
   const q = searchInput.value.trim().toLowerCase();
   clearHighlights();
-  if (!q) {
-    hero.classList.remove('search-hidden');
-    noResults.style.display = 'none';
-    allSections.forEach(s => {
-      s.classList.remove('search-hidden');
-      s.querySelectorAll('.content-card').forEach(c => c.classList.remove('search-hidden'));
-    });
-    return;
-  }
-  hero.classList.add('search-hidden');
+  hero.classList.toggle('search-hidden', q !== '');
   let anyMatch = false;
   allSections.forEach(section => {
-    const cards = section.querySelectorAll('.content-card');
-    let sectionMatch = false;
     const headerText = section.querySelector('.section-header')?.textContent.toLowerCase() || '';
-    cards.forEach(card => {
-      const match = card.textContent.toLowerCase().includes(q) || headerText.includes(q);
+    let sectionMatch = false;
+    section.querySelectorAll('.content-card').forEach(card => {
+      const beltMatch = activeBelt === 'all' || !card.dataset.belt || card.dataset.belt === activeBelt;
+      const textMatch = !q || card.textContent.toLowerCase().includes(q) || headerText.includes(q);
+      const match = beltMatch && textMatch;
       card.classList.toggle('search-hidden', !match);
       if (match) {
         sectionMatch = true;
-        anyMatch = true;
-        highlightText(card, q);
+        if (q) highlightText(card, q);
       }
     });
     section.classList.toggle('search-hidden', !sectionMatch);
+    if (sectionMatch) anyMatch = true;
   });
   if (!anyMatch) {
     const msg = noResultMessages[Math.floor(Math.random() * noResultMessages.length)];
     noResults.querySelector('.no-results-text').textContent = msg;
-    noResults.style.display = 'block';
-  } else {
-    noResults.style.display = 'none';
   }
-});
+  noResults.style.display = anyMatch ? 'none' : 'block';
+}
+
+function setBelt(belt) {
+  activeBelt = belt;
+  beltButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === belt)));
+  applyFilters();
+}
+
+searchInput.addEventListener('input', applyFilters);
+beltButtons.forEach(b => b.addEventListener('click', () => {
+  setBelt(b.dataset.filter);
+  try { localStorage.setItem('ctf-belt', activeBelt); } catch (e) {}
+}));
+
+// Target and own IP: {{TARGET}} and {{LHOST}} in command blocks follow the input fields
+const varInputs = document.querySelectorAll('[data-var]');
+const varDefaults = { TARGET: 'TARGET', LHOST: 'YOUR_IP' };
+const varLines = [];
+
+function fillVars(template) {
+  return template.replace(/\{\{(TARGET|LHOST)\}\}/g, (_, name) =>
+    document.querySelector(`[data-var="${name}"]`).value.trim() || varDefaults[name]);
+}
+
+function renderVars() {
+  varLines.forEach(({ el, template }) => { el.textContent = fillVars(template); });
+  applyFilters();
+}
 
 // Per-line copy buttons in terminal blocks
 document.querySelectorAll('.command-block').forEach(pre => {
@@ -140,12 +161,13 @@ document.querySelectorAll('.command-block').forEach(pre => {
     const code = document.createElement('span');
     code.className = 'terminal-line-text';
     code.textContent = line;
+    if (/\{\{(TARGET|LHOST)\}\}/.test(line)) varLines.push({ el: code, template: line });
     const btn = document.createElement('button');
     btn.className = 'copy-btn';
     btn.type = 'button';
     btn.textContent = 'Copy';
     btn.addEventListener('click', () => {
-      navigator.clipboard.writeText(line).then(() => {
+      navigator.clipboard.writeText(fillVars(line)).then(() => {
         btn.textContent = 'Copied!';
         btn.classList.add('copied');
         setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 1200);
@@ -157,6 +179,20 @@ document.querySelectorAll('.command-block').forEach(pre => {
   });
   pre.replaceWith(wrapper);
 });
+
+varInputs.forEach(input => {
+  const key = 'ctf-var-' + input.dataset.var;
+  try { input.value = localStorage.getItem(key) || ''; } catch (e) {}
+  input.addEventListener('input', () => {
+    try { localStorage.setItem(key, input.value.trim()); } catch (e) {}
+    renderVars();
+  });
+});
+renderVars();
+try {
+  const savedBelt = localStorage.getItem('ctf-belt');
+  if (['white', 'orange', 'black'].includes(savedBelt)) setBelt(savedBelt);
+} catch (e) {}
 
 // Add fade only to overflowing lines, remove when scrolled to end
 document.querySelectorAll('.terminal-line-text').forEach(el => {
@@ -298,3 +334,12 @@ timerUpMin.addEventListener('click', () => adjustTime(300));
 timerDownMin.addEventListener('click', () => adjustTime(-300));
 
 updateTimerDisplay();
+
+// Offline copy: sw.js caches the page after the first visit
+const offlineStatus = document.getElementById('offlineStatus');
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { offlineStatus.textContent = 'Saved for offline use'; })
+    .catch(() => {});
+}
